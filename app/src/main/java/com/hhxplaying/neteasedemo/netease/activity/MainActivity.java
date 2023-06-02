@@ -7,6 +7,7 @@ import android.support.v4.app.Fragment;
 import android.support.v4.app.FragmentManager;
 import android.support.v7.app.AppCompatActivity;
 import android.support.v7.widget.Toolbar;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -18,6 +19,7 @@ import android.widget.TextView;
 
 import com.hhxplaying.neteasedemo.netease.R;
 import com.hhxplaying.neteasedemo.netease.fragment.FirstLayerFragment;
+import com.hhxplaying.neteasedemo.netease.fragment.MyFragment;
 import com.readystatesoftware.systembartint.SystemBarTintManager;
 import com.shizhefei.view.indicator.Indicator;
 import com.shizhefei.view.indicator.IndicatorViewPager;
@@ -32,8 +34,9 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         initWindow();
         setContentView(R.layout.activity_main);
-
+        //中间页面
         SViewPager viewPager = (SViewPager) findViewById(R.id.tabmain_viewPager);
+        //底部菜单
         Indicator indicator = (Indicator) findViewById(R.id.tabmain_indicator);
         indicatorViewPager = new IndicatorViewPager(indicator, viewPager);
         indicatorViewPager.setAdapter(new MyAdapter(getSupportFragmentManager()));
@@ -86,7 +89,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private class MyAdapter extends IndicatorViewPager.IndicatorFragmentPagerAdapter {
-        private String[] tabNames = {"新闻", "阅读", "视听", "发现", "我"};
+        private String[] tabNames = {"新闻", "视频", "电台",  "我的"};
         private int[] tabIcons = {R.drawable.maintab_1_selector, R.drawable.maintab_2_selector, R.drawable.maintab_3_selector,
                 R.drawable.maintab_4_selector, R.drawable.maintab_5_selector};
         private LayoutInflater inflater;
@@ -101,6 +104,13 @@ public class MainActivity extends AppCompatActivity {
             return tabNames.length;
         }
 
+        /**
+         * 切换底部菜单的颜色
+         * @param position
+         * @param convertView
+         * @param container
+         * @return
+         */
         @Override
         public View getViewForTab(int position, View convertView, ViewGroup container) {
             if (convertView == null) {
@@ -114,17 +124,26 @@ public class MainActivity extends AppCompatActivity {
             return convertView;
         }
 
+        /**
+         * 切换上面的页面
+         * @param position
+         * @return
+         */
         @Override
         public Fragment getFragmentForPage(int position) {
-            Fragment mainFragment;
-            mainFragment = new FirstLayerFragment();
-
-            Bundle bundle = new Bundle();
-            bundle.putString(FirstLayerFragment.INTENT_STRING_TABNAME, tabNames[position]);
-            bundle.putInt(FirstLayerFragment.INTENT_INT_INDEX, position);
-            mainFragment.setArguments(bundle);
-
-            return mainFragment;
+            Log.d("tab_position",position+"");
+            if(position==3){
+                Fragment myFragment = new MyFragment();
+                return myFragment;
+            }else{
+                Fragment mainFragment;
+                mainFragment = new FirstLayerFragment();
+                Bundle bundle = new Bundle();
+                bundle.putString(FirstLayerFragment.INTENT_STRING_TABNAME, tabNames[position]);
+                bundle.putInt(FirstLayerFragment.INTENT_INT_INDEX, position);
+                mainFragment.setArguments(bundle);
+                return mainFragment;
+            }
         }
     }
 }

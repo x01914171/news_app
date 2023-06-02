@@ -26,6 +26,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 
+/**
+ * 第二个Fragment，用于顶部菜单的切换
+ */
 public class SecondLayerFragment extends LazyFragment implements SwipeRefreshLayout.OnRefreshListener {
 	public static final String INTENT_STRING_TABNAME = "intent_String_tabName";
 	public static final String INTENT_INT_POSITION = "intent_int_position";
@@ -36,6 +39,7 @@ public class SecondLayerFragment extends LazyFragment implements SwipeRefreshLay
     private HashSet<String> newsKeySet = new HashSet<>();
 	private NormalRecyclerViewAdapter normalRecyclerViewAdapter;
 
+	//页面RecyclerView
     private RecyclerView mRecyclerView;
 	private SwipeRefreshLayout swiper;
 	private IndexModel indexModel;

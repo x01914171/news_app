@@ -12,6 +12,7 @@
         android:background="?attr/colorPrimary"
         />
 
+    <!--第一个fragment切换的页面-->
     <com.shizhefei.view.viewpager.SViewPager
         android:id="@+id/tabmain_viewPager"
         android:layout_width="match_parent"
@@ -19,6 +20,7 @@
         android:layout_weight="1"
         android:background="#eee" />
 
+    <!--底部菜单切换-->
     <com.shizhefei.view.indicator.FixedIndicatorView
         android:id="@+id/tabmain_indicator"
         android:layout_width="match_parent"

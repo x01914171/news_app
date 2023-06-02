@@ -4,12 +4,14 @@
     android:layout_height="match_parent"
     android:orientation="vertical" >
 
+    <!--顶部的菜单切换-->
     <com.shizhefei.view.indicator.ScrollIndicatorView
         android:id="@+id/fragment_tabmain_indicator"
         android:layout_width="match_parent"
         android:layout_height="34dp"
         android:background="@color/fragment_background"/>
 
+    <!--第二个fragment切换的页面-->
     <android.support.v4.view.ViewPager
         android:id="@+id/fragment_tabmain_viewPager"
         android:layout_width="match_parent"

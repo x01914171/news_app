@@ -5,6 +5,7 @@
     android:layout_height="match_parent"
     android:background="@color/fragment_background"
     >
+    <!--下拉刷新-->
     <android.support.v4.widget.SwipeRefreshLayout
         android:id="@+id/swipe_refresh"
         android:layout_width="match_parent"
@@ -12,6 +13,7 @@
         android:layout_centerVertical="true"
         android:layout_centerHorizontal="true"
         >
+        <!--第二个fragment的主页面-->
         <android.support.v7.widget.RecyclerView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
