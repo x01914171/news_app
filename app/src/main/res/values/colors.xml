@@ -18,6 +18,8 @@
     <color name="list_item_title_color">#242424</color>
     <color name="gray_line_color">#e5e5e5</color>
 
+    <color name="btn_normal">#eb423d</color>
+    <color name="btn_pressed">#CA3733</color>
 
 
 

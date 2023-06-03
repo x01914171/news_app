@@ -1,12 +1,16 @@
 package com.hhxplaying.neteasedemo.netease.fragment;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.support.v4.app.Fragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.Toast;
 
 import com.hhxplaying.neteasedemo.netease.R;
+import com.hhxplaying.neteasedemo.netease.activity.LoginActivity;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -23,6 +27,9 @@ public class MyFragment extends Fragment {
     // TODO: Rename and change types of parameters
     private String mParam1;
     private String mParam2;
+
+    //登录按钮+用户头像
+    private Button user_avatar;
 
     public MyFragment() {
         // Required empty public constructor
@@ -49,6 +56,7 @@ public class MyFragment extends Fragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        //这里是用来初始化从Activity里或者Fragment里面传过来的数据，用Arguments获取
         if (getArguments() != null) {
             mParam1 = getArguments().getString(ARG_PARAM1);
             mParam2 = getArguments().getString(ARG_PARAM2);
@@ -58,7 +66,19 @@ public class MyFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_my, container, false);
+        View view = inflater.inflate(R.layout.fragment_my,container,false);
+        //--------------------初始化视图--------------------//
+        //登录按钮+用户头像
+        user_avatar = (Button) view.findViewById(R.id.user_avatar);
+        //设置点击事件
+        user_avatar.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent login = new Intent();
+                login.setClass(getContext(), LoginActivity.class);
+                startActivity(login);
+            }
+        });
+        return view;
     }
 }
