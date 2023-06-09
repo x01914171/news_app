@@ -23,11 +23,15 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".activity.NewsDisplayActivity"
-            android:theme="@style/AppTheme.Base"></activity>
+            android:name=".activity.NewsDisplayActivity_b"
+            android:theme="@style/AppTheme.Base" />
         <activity
             android:name=".activity.ImageDisplayActivity"
             android:theme="@style/AppTheme.Image" />
+        <activity
+            android:name=".activity.VideoDisplayActivity"
+            android:theme="@style/AppTheme.Image" />
+
     </application>
 
 </manifest>

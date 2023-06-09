@@ -40,18 +40,23 @@ public class FirstLayerFragment extends LazyFragment {
         setContentView(R.layout.fragment_tabmain);
         Resources res = getResources();
 
+//      数据传递bundle
         Bundle bundle = getArguments();
 //		tabName = bundle.getString(INTENT_STRING_TABNAME);
         index = bundle.getInt(INTENT_INT_INDEX);
 
+
+        // 左右滑动翻页
         ViewPager viewPager = (ViewPager) findViewById(R.id.fragment_tabmain_viewPager);
+        // 定义水平方向list
         ScrollIndicatorView indicator = (ScrollIndicatorView) findViewById(R.id.fragment_tabmain_indicator);
+        // 列表下方颜色条
         ColorBar colorBar = new ColorBar(getApplicationContext(), Color.RED, 5);
         colorBar.setWidth(ScreenUtil.dp2px(getActivity(), barWidth));
         indicator.setScrollBar(colorBar);
 
         float unSelectSize = 14;
-        float selectSize = unSelectSize * 1f;//keep same
+        float selectSize = unSelectSize * 1f;//keep same 字体
 
         int selectColor = res.getColor(R.color.tab_top_text_2);
         int unSelectColor = res.getColor(R.color.tab_top_text_1);
@@ -133,6 +138,7 @@ public class FirstLayerFragment extends LazyFragment {
             Bundle bundle = new Bundle();
             bundle.putString(SecondLayerFragment.INTENT_STRING_TABNAME, URLs.tabName[position]);
             bundle.putInt(SecondLayerFragment.INTENT_INT_POSITION, position);
+            bundle.putInt(SecondLayerFragment.BOTTOM_INT_POSITION, index);
             mainFragment.setArguments(bundle);
             return mainFragment;
         }

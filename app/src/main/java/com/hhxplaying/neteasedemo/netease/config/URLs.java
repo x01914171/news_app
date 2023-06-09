@@ -88,6 +88,8 @@ public class URLs {
     //评论
     public static final String CommonUrl = host + "nc/article/list/";
 
+    // 用户登录
+    public static final String Login = "http://8.130.117.66:8888/admin/login/status";
 
     /**
      *

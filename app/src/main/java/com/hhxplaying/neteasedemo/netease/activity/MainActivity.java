@@ -20,6 +20,7 @@ import android.widget.TextView;
 import com.hhxplaying.neteasedemo.netease.R;
 import com.hhxplaying.neteasedemo.netease.fragment.FirstLayerFragment;
 import com.hhxplaying.neteasedemo.netease.fragment.MyFragment;
+import com.hhxplaying.neteasedemo.netease.fragment.VideoLayerFragment;
 import com.readystatesoftware.systembartint.SystemBarTintManager;
 import com.shizhefei.view.indicator.Indicator;
 import com.shizhefei.view.indicator.IndicatorViewPager;
@@ -125,7 +126,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         /**
-         * 切换上面的页面
+         * 点击下方栏目切换上面的页面
          * @param position
          * @return
          */
@@ -135,7 +136,15 @@ public class MainActivity extends AppCompatActivity {
             if(position==3){
                 Fragment myFragment = new MyFragment();
                 return myFragment;
-            }else{
+            } else if (position==1) {
+                Fragment mainFragment;
+                mainFragment = new FirstLayerFragment();
+                Bundle bundle = new Bundle();
+                bundle.putString(FirstLayerFragment.INTENT_STRING_TABNAME, tabNames[position]);
+                bundle.putInt(FirstLayerFragment.INTENT_INT_INDEX, position);
+                mainFragment.setArguments(bundle);
+                return mainFragment;
+            } else{
                 Fragment mainFragment;
                 mainFragment = new FirstLayerFragment();
                 Bundle bundle = new Bundle();

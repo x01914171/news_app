@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=0.5, maximum-scale=2.0, user-scalable=yes" />
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Document</title>
+    <style>
+        html
+        body{
+            margin: 0;
+            padding: 0;
+        }
+        .video-div{
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+        .video-view{
+            flex: 1;
+            height: 200px;
+            margin: 15px 10px 0 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="video-div">
+        <video class="video-view" controls="controls" >
+            <source src="$content$" type="video/mp4" />
+        </video>
+    </div>
+</body>
+</html>

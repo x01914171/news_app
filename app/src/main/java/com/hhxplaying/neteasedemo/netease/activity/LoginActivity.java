@@ -14,6 +14,7 @@ import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.hhxplaying.neteasedemo.netease.R;
 import com.hhxplaying.neteasedemo.netease.bean.Res;
+import com.hhxplaying.neteasedemo.netease.config.URLs;
 import com.hhxplaying.neteasedemo.netease.util.JSONParser;
 import com.hhxplaying.neteasedemo.netease.vollley.MySingleton;
 
@@ -48,12 +49,11 @@ public class LoginActivity extends AppCompatActivity {
         btn_login.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String url = "http://8.130.117.66:8888/admin/login/status";
                 Map map=new HashMap();
                 // 输入参数
                 map.put("username", user_name.getText().toString());//Admin
                 map.put("password", user_password.getText().toString());//123
-                MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(url, new JSONObject(map),
+                MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.Login, new JSONObject(map),
                         new Response.Listener() {
                             @Override
                             public void onResponse(Object response) {

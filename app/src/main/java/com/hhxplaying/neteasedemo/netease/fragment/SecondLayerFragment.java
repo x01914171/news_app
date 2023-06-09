@@ -32,8 +32,10 @@ import java.util.HashSet;
 public class SecondLayerFragment extends LazyFragment implements SwipeRefreshLayout.OnRefreshListener {
 	public static final String INTENT_STRING_TABNAME = "intent_String_tabName";
 	public static final String INTENT_INT_POSITION = "intent_int_position";
+	public static final String BOTTOM_INT_POSITION = "bottom_int_position";
 	private String tabName;
 	private int position;
+	private int bottomIndex;
 	private TextView textView;
     private ArrayList<OneNewsItemBean> mOneNewsItemList = new ArrayList<>();
     private HashSet<String> newsKeySet = new HashSet<>();
@@ -50,6 +52,7 @@ public class SecondLayerFragment extends LazyFragment implements SwipeRefreshLay
 		super.onCreateViewLazy(savedInstanceState);
 		tabName = getArguments().getString(INTENT_STRING_TABNAME);
 		position = getArguments().getInt(INTENT_INT_POSITION);
+		bottomIndex = getArguments().getInt(BOTTOM_INT_POSITION);
 		//临时处理下
 		position = position % 5;
 		indexModel = new IndexModel();
@@ -64,7 +67,7 @@ public class SecondLayerFragment extends LazyFragment implements SwipeRefreshLay
         mRecyclerView = (RecyclerView)findViewById(R.id.rv_recycler_view);
 		llm = new LinearLayoutManager(getActivity());
         mRecyclerView.setLayoutManager(llm);
-		normalRecyclerViewAdapter = new NormalRecyclerViewAdapter(getActivity(), mOneNewsItemList, mRecyclerView);
+		normalRecyclerViewAdapter = new NormalRecyclerViewAdapter(getActivity(), mOneNewsItemList, mRecyclerView,bottomIndex);
         mRecyclerView.setAdapter(normalRecyclerViewAdapter);
 		getIndexNews();
 		setOnLoadMoreListerner();

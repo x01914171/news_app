@@ -19,6 +19,9 @@ import com.google.gson.Gson;
 import com.hhxplaying.neteasedemo.netease.R;
 import com.hhxplaying.neteasedemo.netease.activity.ImageDisplayActivity;
 import com.hhxplaying.neteasedemo.netease.activity.NewsDisplayActivity;
+import com.hhxplaying.neteasedemo.netease.activity.NewsDisplayActivity_b;
+//import com.hhxplaying.neteasedemo.netease.activity.VideoDisplayActivity;
+import com.hhxplaying.neteasedemo.netease.activity.VideoDisplayActivity;
 import com.hhxplaying.neteasedemo.netease.bean.OneNewsItemBean;
 import com.hhxplaying.neteasedemo.netease.bean.imageextra.PhotoSet;
 import com.hhxplaying.neteasedemo.netease.config.Global;
@@ -48,6 +51,7 @@ public class NormalRecyclerViewAdapter extends RecyclerView.Adapter<RecyclerView
     private PhotoSet photoSet;
     ImageViewHolderListener mImageViewHolderListener = new ImageViewHolderListener();
     final String TAG = getClass().getSimpleName();
+    private int index;
 
     public enum ITEM_TYPE {
         ITEM_TYPE_BANNER,
@@ -55,11 +59,12 @@ public class NormalRecyclerViewAdapter extends RecyclerView.Adapter<RecyclerView
         ITEM_TYPE_TEXT
     }
 
-    public NormalRecyclerViewAdapter(Context context, ArrayList<OneNewsItemBean> listItem, RecyclerView recyclerView) {
+    public NormalRecyclerViewAdapter(Context context, ArrayList<OneNewsItemBean> listItem, RecyclerView recyclerView,int Index) {
         mTitles = context.getResources().getStringArray(R.array.titles);
         mContext = context;
         this.recyclerView = recyclerView;
         this.listItem = listItem;
+        this.index= Index;
         mLayoutInflater = LayoutInflater.from(context);
     }
 
@@ -261,7 +266,12 @@ public class NormalRecyclerViewAdapter extends RecyclerView.Adapter<RecyclerView
                 jsonLink = NeteaseURLParse.webURLToMobileJSONLink(listItem.get(position).getUrl());
             Log.i("RVA", jsonLink);
 
-            Intent i = new Intent(mContext, NewsDisplayActivity.class);
+            Intent i;
+            if (index==1){
+                i = new Intent(mContext, VideoDisplayActivity.class);
+            }else {
+                i = new Intent(mContext, NewsDisplayActivity_b.class);
+            }
             i.putExtra("NEWS_LINK", jsonLink);
             mContext.startActivity(i);
 
