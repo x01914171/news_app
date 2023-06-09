@@ -88,9 +88,15 @@ public class URLs {
     //评论
     public static final String CommonUrl = host + "nc/article/list/";
 
+    // 服务器地址
+    public static final String Service = "http://8.130.117.66:8888";
     // 用户登录
     public static final String Login = "http://8.130.117.66:8888/admin/login/status";
 
+    // 视频列表
+    public static final String VieoList = "http://8.130.117.66:8888/videos";
+    // 文章列表
+    public static final String ArticleList = "http://8.130.117.66:8888/articles";
     /**
      *
      * @param key tabName字段，即新闻的标签名称
@@ -99,6 +105,15 @@ public class URLs {
      */
     public static String concatNewsListURL(String key, String startEndIndex) {
         return PRE_URL + getUrlTag(key) + "/" + startEndIndex +  POS_URL;
+    }
+
+
+    public static String getList(int bottomIndex) {
+        if(bottomIndex==0){
+            return URLs.ArticleList;
+        }else{
+            return URLs.VieoList;
+        }
     }
 
     //截取T字母开始的一段

@@ -64,9 +64,13 @@ public class NewsDisplayActivity_b extends AppCompatActivity {
         }
 
         webView = (WebView) findViewById(R.id.myWebview);
+        Bundle extras = getIntent().getExtras();
+        if (extras != null) {
+            link = extras.getString("LINK");
+        }
         webView.getSettings().setJavaScriptEnabled(true);
         //访问网页
-        webView.loadUrl("http://8.130.117.66:8888//article/a228eeb67-920e-449d-b7d4-c7dfcf2c6094.html");
+        webView.loadUrl(link);
         //系统默认会通过手机浏览器打开网页，为了能够直接通过WebView显示网页，则必须设置
         webView.setWebViewClient(new WebViewClient(){
             @Override

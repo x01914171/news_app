@@ -11,6 +11,7 @@ import com.android.volley.Response;
 import com.google.gson.Gson;
 import com.hhxplaying.neteasedemo.netease.R;
 import com.hhxplaying.neteasedemo.netease.adapter.NormalRecyclerViewAdapter;
+import com.hhxplaying.neteasedemo.netease.bean.OneMultipleItemBean;
 import com.hhxplaying.neteasedemo.netease.bean.OneNewsItemBean;
 import com.hhxplaying.neteasedemo.netease.config.Global;
 import com.hhxplaying.neteasedemo.netease.config.URLs;
@@ -37,7 +38,7 @@ public class SecondLayerFragment extends LazyFragment implements SwipeRefreshLay
 	private int position;
 	private int bottomIndex;
 	private TextView textView;
-    private ArrayList<OneNewsItemBean> mOneNewsItemList = new ArrayList<>();
+    private ArrayList<OneMultipleItemBean> mOneNewsItemList = new ArrayList<>();
     private HashSet<String> newsKeySet = new HashSet<>();
 	private NormalRecyclerViewAdapter normalRecyclerViewAdapter;
 
@@ -74,17 +75,17 @@ public class SecondLayerFragment extends LazyFragment implements SwipeRefreshLay
 	}
 
 	private void setOnLoadMoreListerner() {
-		//下拉刷新
-		mRecyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
-			@Override
-			public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
-				super.onScrolled(recyclerView, dx, dy);
-				if (llm.findLastVisibleItemPosition() == mOneNewsItemList.size() - 1 && mOneNewsItemList.size() != 0) {
-					Log.d("RVA", "load more");
-					getIndexNews();
-				}
-			}
-		});
+//		//下拉刷新
+//		mRecyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+//			@Override
+//			public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
+//				super.onScrolled(recyclerView, dx, dy);
+//				if (llm.findLastVisibleItemPosition() == mOneNewsItemList.size() - 1 && mOneNewsItemList.size() != 0) {
+//					Log.d("RVA", "load more");
+//					getIndexNews();
+//				}
+//			}
+//		});
 	}
 
 	@Override
@@ -110,40 +111,67 @@ public class SecondLayerFragment extends LazyFragment implements SwipeRefreshLay
 		//获取数据
         MySingleton.getInstance(getActivity().getApplicationContext()).getRequestQueue().add(
                 RequestSingletonFactory.getInstance().getGETStringRequest(getActivity(),
-						URLs.concatNewsListURL(tabName, indexModel.getStartEndIndex()),
+						URLs.getList(bottomIndex),
 						new Response.Listener() {
                     @Override
                     public void onResponse(Object response) {
-                        JSONObject obj;
-                        try {
-                            obj = new JSONObject(response.toString());
-                            JSONArray itemArray = obj.getJSONArray(URLs.getUrlTag(tabName));
-                            ArrayList<OneNewsItemBean> newsList = new Gson().fromJson(itemArray.toString(), Global.NewsItemType);
+//                        JSONObject obj;
+//                        try {
+//                            obj = new JSONObject(response.toString());
+//                            JSONArray itemArray = obj.getJSONArray(URLs.getUrlTag(tabName));
+//                            ArrayList<OneMultipleItemBean> newsList = new Gson().fromJson(itemArray.toString(), Global.NewsItemType);
+//
+//                            // 去重
+//							for (int i = 0; i < newsList.size(); i++) {
+//								OneMultipleItemBean bean = newsList.get(i);
+//
+//								// banner只允许一个
+////								if (bean.getTemplate() != null && bean.getTemplate().length() > 0) {
+////									if (mOneNewsItemList.size() > 0) {
+////										continue;
+////									}
+////								}
+//
+////								if (!newsKeySet.contains(bean.getPostid())) {
+////									newsKeySet.add(bean.getPostid());
+////									mOneNewsItemList.add(bean);
+////								}
+//								mOneNewsItemList.add(bean);
+//							}
+//
+//                            Log.d("RVA", "list size:" + mOneNewsItemList.size());
+//							normalRecyclerViewAdapter.notifyDataSetChanged();
+//							swiper.setRefreshing(false);
+//						} catch (JSONException e) {
+//                            e.printStackTrace();
+//                        }
+						try {
+							JSONObject jsonObject = new JSONObject(response.toString());  // jsonString是返回的JSON字符串
+							int code = jsonObject.getInt("code");                 // 获取code键的整数值
+							String message = jsonObject.getString("message");     // 获取message键的字符串值
+							String type = jsonObject.getString("type");           // 获取type键的字符串值
+							boolean success = jsonObject.getBoolean("success");   // 获取success键的布尔值
 
-                            // 去重
-							for (int i = 0; i < newsList.size(); i++) {
-								OneNewsItemBean bean = newsList.get(i);
+							JSONArray dataArray = jsonObject.getJSONArray("data");  // 获取名为"data"的JSON数组
+							for (int i = 0; i < dataArray.length(); i++) {
+								JSONObject dataObject = dataArray.getJSONObject(i);     // 获取JSON数组中的每个元素（一个JSON对象）
+								OneMultipleItemBean bean = new OneMultipleItemBean();
 
-								// banner只允许一个
-								if (bean.getTemplate() != null && bean.getTemplate().length() > 0) {
-									if (mOneNewsItemList.size() > 0) {
-										continue;
-									}
-								}
-
-								if (!newsKeySet.contains(bean.getPostid())) {
-									newsKeySet.add(bean.getPostid());
-									mOneNewsItemList.add(bean);
-								}
+								bean.setId(dataObject.getInt("id"));                        // 获取id键的整数值
+								bean.setTitle(dataObject.getString("title"));            // 获取title键的字符串值
+								bean.setIntroduction(dataObject.getString("introduction"));  // 获取introduction键的字符串值
+								bean.setLocUrl(dataObject.getString("locUrl"));          // 获取locUrl键的字符串值
+								bean.setStyle(dataObject.getString("style"));          // 获取style键的字符串值
+								// 做进一步处理
+								mOneNewsItemList.add(bean);
 							}
-
-                            Log.d("RVA", "list size:" + mOneNewsItemList.size());
 							normalRecyclerViewAdapter.notifyDataSetChanged();
 							swiper.setRefreshing(false);
 						} catch (JSONException e) {
-                            e.printStackTrace();
-                        }
-                    }
+							e.printStackTrace();
+						}
+
+					}
                 }));
 	}
 

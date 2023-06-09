@@ -43,6 +43,7 @@ public class VideoDisplayActivity extends AppCompatActivity {
     private Context context;
 
     private WebView webView;
+    private String link;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -62,13 +63,16 @@ public class VideoDisplayActivity extends AppCompatActivity {
 
 
         webView = (WebView) findViewById(R.id.myWebview_video);
-
+        Bundle extras = getIntent().getExtras();
+        if (extras != null) {
+            link = extras.getString("LINK");
+        }
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setLoadWithOverviewMode(true);
         webView.getSettings().setUseWideViewPort(true);
         //访问网页
 //        webView.loadUrl("file:///android_asset/video.html");
-        webView.loadData(changeVideo("http://8.130.117.66:8888/video/vee0e05c0-ed4b-4764-9c60-6b225681aab5.mp4"), "text/html", "UTF-8");
+        webView.loadData(changeVideo(link), "text/html", "UTF-8");
         //系统默认会通过手机浏览器打开网页，为了能够直接通过WebView显示网页，则必须设置
         webView.setWebViewClient(new WebViewClient(){
             @Override

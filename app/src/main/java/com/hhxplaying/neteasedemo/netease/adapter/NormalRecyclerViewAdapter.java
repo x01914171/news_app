@@ -18,13 +18,14 @@ import com.android.volley.toolbox.NetworkImageView;
 import com.google.gson.Gson;
 import com.hhxplaying.neteasedemo.netease.R;
 import com.hhxplaying.neteasedemo.netease.activity.ImageDisplayActivity;
-import com.hhxplaying.neteasedemo.netease.activity.NewsDisplayActivity;
 import com.hhxplaying.neteasedemo.netease.activity.NewsDisplayActivity_b;
 //import com.hhxplaying.neteasedemo.netease.activity.VideoDisplayActivity;
 import com.hhxplaying.neteasedemo.netease.activity.VideoDisplayActivity;
+import com.hhxplaying.neteasedemo.netease.bean.OneMultipleItemBean;
 import com.hhxplaying.neteasedemo.netease.bean.OneNewsItemBean;
 import com.hhxplaying.neteasedemo.netease.bean.imageextra.PhotoSet;
 import com.hhxplaying.neteasedemo.netease.config.Global;
+import com.hhxplaying.neteasedemo.netease.config.URLs;
 import com.hhxplaying.neteasedemo.netease.factory.RequestSingletonFactory;
 import com.hhxplaying.neteasedemo.netease.util.NeteaseURLParse;
 import com.hhxplaying.neteasedemo.netease.vollley.MySingleton;
@@ -45,7 +46,7 @@ public class NormalRecyclerViewAdapter extends RecyclerView.Adapter<RecyclerView
     private RecyclerView recyclerView;
     private String[] mTitles;
     //这个是列表数据储存的地方
-    private ArrayList<OneNewsItemBean> listItem;
+    private ArrayList<OneMultipleItemBean> listItem;
     int defaultImage = R.drawable.load_fail;
     int failImage = R.drawable.load_fail;
     private int[] defaultImages = new int[]{defaultImage};
@@ -60,7 +61,7 @@ public class NormalRecyclerViewAdapter extends RecyclerView.Adapter<RecyclerView
         ITEM_TYPE_TEXT
     }
 
-    public NormalRecyclerViewAdapter(Context context, ArrayList<OneNewsItemBean> listItem, RecyclerView recyclerView,int Index) {
+    public NormalRecyclerViewAdapter(Context context, ArrayList<OneMultipleItemBean> listItem, RecyclerView recyclerView,int Index) {
         mTitles = context.getResources().getStringArray(R.array.titles);
         mContext = context;
         this.recyclerView = recyclerView;
@@ -71,12 +72,13 @@ public class NormalRecyclerViewAdapter extends RecyclerView.Adapter<RecyclerView
 
     @Override
     public int getItemViewType(int position) {
-        if (listItem.get(position).getOrder() == 1)
+        OneMultipleItemBean oneMultipleItemBean = (OneMultipleItemBean)listItem.get(position);
+        if (oneMultipleItemBean.getOrder() == 1)
             return ITEM_TYPE.ITEM_TYPE_BANNER.ordinal();
-        else if (listItem.get(position).getImgextra() != null && listItem.get(position).getImgextra().size() > 1 && listItem.get(position).getSkipType().equals("photoset"))
-            return ITEM_TYPE.ITEM_TYPE_IMAGE.ordinal();
-        else
+        else if (oneMultipleItemBean.getType()==OneMultipleItemBean.TEXT_TYPE||oneMultipleItemBean.getType()==OneMultipleItemBean.TEXT_VIDEO)
             return ITEM_TYPE.ITEM_TYPE_TEXT.ordinal();
+        else
+            return ITEM_TYPE.ITEM_TYPE_IMAGE.ordinal();
     }
 
     @Override
@@ -111,27 +113,27 @@ public class NormalRecyclerViewAdapter extends RecyclerView.Adapter<RecyclerView
         } else if (holder instanceof ImageViewHolder) {
             //如果 是ImageViewHolder，即图片类型
             //设置
-            ((ImageViewHolder) holder).mTextView.setText(listItem.get(position).getTitle());
-            ((ImageViewHolder) holder).mVote.setText(listItem.get(position).getReplyCount() + "跟帖");
+//            ((ImageViewHolder) holder).mTextView.setText(listItem.get(position).getTitle());
+//            ((ImageViewHolder) holder).mVote.setText(listItem.get(position).getReplyCount() + "跟帖");
 
 //            setNetworkImageView(((ImageViewHolder) holder).imageView1, listItem.get(position).getImgsrc());
 //            setNetworkImageView(((ImageViewHolder) holder).imageView2, listItem.get(position).getImgextra().get(0).getImgsrc());
 //            setNetworkImageView(((ImageViewHolder) holder).imageView3, listItem.get(position).getImgextra().get(1).getImgsrc());
-            String jsonString = NeteaseURLParse.parseJSONUrlOFPhotoset(listItem.get(position));
-
-            MyRecyclerView hold = ((ImageViewHolder) holder).mRecyclerView;
-            if (hold.getAdapter() != null && hold.getAdapter() instanceof HorizontalImageRecyclerViewAdapter) {
-                //单纯设置数据
-                Log.i(TAG, "单纯设置数据");
-                getPhotosetImageJsonURl((HorizontalImageRecyclerViewAdapter) hold.getAdapter(), jsonString);
-            } else {
-                //设置水平适配器
-                Log.i(TAG, "设置水平适配器");
-                hold.setLayoutManager(new LinearLayoutManager(mContext, LinearLayoutManager.HORIZONTAL, false));
-                HorizontalImageRecyclerViewAdapter horizontalImageRecyclerViewAdapter = new HorizontalImageRecyclerViewAdapter(mContext, null, hold);
-                hold.setAdapter(horizontalImageRecyclerViewAdapter);
-                getPhotosetImageJsonURl(horizontalImageRecyclerViewAdapter, jsonString);
-            }
+//            String jsonString = NeteaseURLParse.parseJSONUrlOFPhotoset(listItem.get(position));
+//
+//            MyRecyclerView hold = ((ImageViewHolder) holder).mRecyclerView;
+//            if (hold.getAdapter() != null && hold.getAdapter() instanceof HorizontalImageRecyclerViewAdapter) {
+//                //单纯设置数据
+//                Log.i(TAG, "单纯设置数据");
+//                getPhotosetImageJsonURl((HorizontalImageRecyclerViewAdapter) hold.getAdapter(), jsonString);
+//            } else {
+//                //设置水平适配器
+//                Log.i(TAG, "设置水平适配器");
+//                hold.setLayoutManager(new LinearLayoutManager(mContext, LinearLayoutManager.HORIZONTAL, false));
+//                HorizontalImageRecyclerViewAdapter horizontalImageRecyclerViewAdapter = new HorizontalImageRecyclerViewAdapter(mContext, null, hold);
+//                hold.setAdapter(horizontalImageRecyclerViewAdapter);
+//                getPhotosetImageJsonURl(horizontalImageRecyclerViewAdapter, jsonString);
+//            }
 
 //            hold.setClickable(true);
 //            hold.requestDisallowInterceptTouchEvent(true);
@@ -145,14 +147,14 @@ public class NormalRecyclerViewAdapter extends RecyclerView.Adapter<RecyclerView
             //正常加载数据
             else {
                 if (listItem.size() >= 1 && listItem.get(0).getOrder() == 1) {
-                    OneNewsItemBean hold = listItem.get(0);
+                    OneMultipleItemBean hold = listItem.get(0);
 
                     //此处为了防止有的栏目的banner只有一个图片的情况。
                     int size = 0;
-                    if (hold.getAdss() != null)
-                        size = hold.getAdss().size() + 1;
-                    else
-                        size = 1;
+//                    if (hold.getAdss() != null)
+//                        size = hold.getAdss().size() + 1;
+//                    else
+//                        size = 1;
                     //memory may leak!
                     int[] defaultImages2 = new int[size];
                     String[] urlsStrings = new String[size];
@@ -163,16 +165,16 @@ public class NormalRecyclerViewAdapter extends RecyclerView.Adapter<RecyclerView
                     }
 
                     urlsStrings[0] = NeteaseURLParse.parseWebpImageForTextAndImageType(hold.getImgsrc(), ((BannerViewHold)holder).mSwitchImage.getWidth());
-                    for (int i = 1; i < urlsStrings.length; i++) {
-                        //由size的值保证不越界
-                        urlsStrings[i] = hold.getAdss().get(i - 1).getImgsrc();
-                    }
+//                    for (int i = 1; i < urlsStrings.length; i++) {
+//                        //由size的值保证不越界
+//                        urlsStrings[i] = hold.getAdss().get(i - 1).getImgsrc();
+//                    }
 
                     textsStrings[0] = hold.getTitle();
-                    for (int i = 1; i < textsStrings.length; i++) {
-                        //由size的值保证不越界
-                        textsStrings[i] = hold.getAdss().get(i - 1).getTitle();
-                    }
+//                    for (int i = 1; i < textsStrings.length; i++) {
+//                        //由size的值保证不越界
+//                        textsStrings[i] = hold.getAdss().get(i - 1).getTitle();
+//                    }
 
                     ((BannerViewHold) holder).mSwitchImage.initPager(defaultImages2, urlsStrings, textsStrings);
 //                    设置是否滚动
@@ -265,10 +267,12 @@ public class NormalRecyclerViewAdapter extends RecyclerView.Adapter<RecyclerView
         @Override
         public void onClick(View v) {
             Log.d("RVA", "TextViewHolderListener :" + listItem.get(position) + "");
-            String jsonLink = NeteaseURLParse.webURLToMobileJSONLink2(listItem.get(position).getPostid());
-            if (TextUtils.isEmpty(jsonLink))
-                jsonLink = NeteaseURLParse.webURLToMobileJSONLink(listItem.get(position).getUrl());
-            Log.i("RVA", jsonLink);
+//            String jsonLink = NeteaseURLParse.webURLToMobileJSONLink2(listItem.get(position).getPostid());
+            OneMultipleItemBean oneMultipleItemBean = listItem.get(position);
+            String html = URLs.Service+oneMultipleItemBean.getLocUrl();
+//            if (TextUtils.isEmpty(html))
+//                jsonLink = NeteaseURLParse.webURLToMobileJSONLink(listItem.get(position).getUrl());
+            Log.i("RVA", html);
 
             Intent i;
             if (index==1){
@@ -276,7 +280,7 @@ public class NormalRecyclerViewAdapter extends RecyclerView.Adapter<RecyclerView
             }else {
                 i = new Intent(mContext, NewsDisplayActivity_b.class);
             }
-            i.putExtra("NEWS_LINK", jsonLink);
+            i.putExtra("LINK", html);
             mContext.startActivity(i);
 
 //            //直接打开系统浏览器，来查看点击的新闻
