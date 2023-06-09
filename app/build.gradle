@@ -32,8 +32,7 @@ dependencies {
     implementation 'site.okhttp.codeyel:HandyVolley:1.0.3'
     implementation 'com.android.support:recyclerview-v7:27.1.1'
     implementation 'com.google.code.gson:gson:2.4'
-    implementation 'fr.opensagres.xdocreport:xdocreport:2.0.1'
-////  exoPlayer
-//    implementation 'com.google.android.exoplayer:exoplayer-core:2.13.3'
-//    implementation 'com.google.android.exoplayer:exoplayer-ui:2.13.3'
+    def lombok = "1.18.2"
+    implementation "org.projectlombok:lombok:$lombok"
+    annotationProcessor "org.projectlombok:lombok:$lombok"
 }

@@ -44,6 +44,7 @@ public class NormalRecyclerViewAdapter extends RecyclerView.Adapter<RecyclerView
     private final Context mContext;
     private RecyclerView recyclerView;
     private String[] mTitles;
+    //这个是列表数据储存的地方
     private ArrayList<OneNewsItemBean> listItem;
     int defaultImage = R.drawable.load_fail;
     int failImage = R.drawable.load_fail;
@@ -95,7 +96,9 @@ public class NormalRecyclerViewAdapter extends RecyclerView.Adapter<RecyclerView
     @Override
     public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
         if (holder instanceof TextViewHolder) {
+            //如果是TextViewHolder 文字类型
             if (listItem.size() - 1 >= position) {
+                //设置每个新闻的封面标题与内容
                 ((TextViewHolder) holder).mTitle.setText(listItem.get(position).getTitle());
                 ((TextViewHolder) holder).mSubTitle.setText(listItem.get(position).getSource());
                 ((TextViewHolder) holder).mVote.setText(listItem.get(position).getReplyCount() + "跟帖");
@@ -105,8 +108,9 @@ public class NormalRecyclerViewAdapter extends RecyclerView.Adapter<RecyclerView
                 Log.i(TAG, "onBindViewHolder TextViewHolder");
                 ((TextViewHolder) holder).v.setOnClickListener(new TextViewHolderListener(position));
             }
-
         } else if (holder instanceof ImageViewHolder) {
+            //如果 是ImageViewHolder，即图片类型
+            //设置
             ((ImageViewHolder) holder).mTextView.setText(listItem.get(position).getTitle());
             ((ImageViewHolder) holder).mVote.setText(listItem.get(position).getReplyCount() + "跟帖");
 

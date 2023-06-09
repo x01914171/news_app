@@ -74,6 +74,7 @@ public class SecondLayerFragment extends LazyFragment implements SwipeRefreshLay
 	}
 
 	private void setOnLoadMoreListerner() {
+		//下拉刷新
 		mRecyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
 			@Override
 			public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
@@ -106,7 +107,7 @@ public class SecondLayerFragment extends LazyFragment implements SwipeRefreshLay
 
 		}
 		Log.d("RVA", "indexModel.getStartEndIndex" + indexModel.getStartEndIndex());
-
+		//获取数据
         MySingleton.getInstance(getActivity().getApplicationContext()).getRequestQueue().add(
                 RequestSingletonFactory.getInstance().getGETStringRequest(getActivity(),
 						URLs.concatNewsListURL(tabName, indexModel.getStartEndIndex()),
