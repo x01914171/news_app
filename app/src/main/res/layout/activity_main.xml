@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="36dp"
+        android:minHeight="36dp"
+        android:background="?attr/colorPrimary"
+        />
+
+    <!--第一个fragment切换的页面-->
+    <FrameLayout
+        android:id="@+id/ly_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_above="@id/tabmain_bottomNav"
+        android:layout_below="@id/toolbar">
+    </FrameLayout>
+
+    <!--底部菜单切换-->
+    <RadioGroup
+        android:id="@+id/tabmain_bottomNav"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_alignParentBottom="true"
+        android:orientation="horizontal"
+        android:paddingTop="6dp">
+
+        <RadioButton
+            android:id="@+id/maintab_1"
+            style="@style/maintab_1"
+            android:drawableTop="@drawable/maintab_1_selector"
+            android:text="新闻" />
+
+        <RadioButton
+            android:id="@+id/maintab_2"
+            style="@style/maintab_2"
+            android:drawableTop="@drawable/maintab_2_selector"
+            android:text="视频" />
+
+        <RadioButton
+            android:id="@+id/maintab_3"
+            style="@style/maintab_3"
+            android:drawableTop="@drawable/maintab_3_selector"
+            android:text="电台" />
+
+        <RadioButton
+            android:id="@+id/maintab_4"
+            style="@style/maintab_4"
+            android:drawableTop="@drawable/maintab_4_selector"
+            android:text="我的"/>
+
+    </RadioGroup>
+
+</RelativeLayout>
