@@ -1,12 +1,15 @@
 package com.example.demoapp.activity;
 
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
+import android.view.KeyEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -34,6 +37,8 @@ public class LoginActivity extends AppCompatActivity {
     private EditText user_name;
     //用户密码
     private EditText user_password;
+    //注册
+    private TextView register;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,6 +47,7 @@ public class LoginActivity extends AppCompatActivity {
         //绑定当前activity
         mContext = LoginActivity.this;
         //绑定视图
+        register = findViewById(R.id.text_reg);
         btn_login = findViewById(R.id.btn_login);
         user_name = findViewById(R.id.user_name);
         user_password = findViewById(R.id.user_password);
@@ -90,5 +96,37 @@ public class LoginActivity extends AppCompatActivity {
                 }));
             }
         });
+
+        // 注册页面开启
+        register.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(mContext,RegisterActivity.class);
+                //用一种特殊方式开启Activity，为了数据传递
+                startActivityForResult(intent, 11);
+            }
+        });
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (keyCode==KeyEvent.KEYCODE_BACK && event.getRepeatCount() == 0) {
+            Intent intent=new Intent();
+            intent.setClass(LoginActivity.this, MainActivity.class);
+            startActivity(intent);
+            LoginActivity.this.finish();
+        }
+        return false;
+    }
+
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        // reg销毁时候传回数据
+        super.onActivityResult(requestCode, resultCode, data);
+
+        String username = data.getStringExtra("username");
+        String password = data.getStringExtra("password");
+        user_name.setText(username);
+        user_password.setText(password);
+
     }
 }

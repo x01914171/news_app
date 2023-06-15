@@ -88,4 +88,6 @@ public class URLs {
 
     // 用户登录
     public static final String Login = "http://8.130.117.66:8888/admin/login/status";
+    //用户注册
+    public  static final String Register = "http://8.130.117.66:8888/user/add";
 }
