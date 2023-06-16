@@ -15,6 +15,14 @@ public class URLs {
     public static final String Login = host+"admin/login/status";
     //用户注册
     public static final String Register = host+"user/add";
-    // 获取新闻
-    public static final String articles = "http://8.130.117.66:8888/articles";
+
+    // 视频列表
+    public static final String VieoList = host+"videos";
+    // 文章列表
+    public static final String ArticleList = host+"articles";
+
+    // 评论内容
+    public static String getCommentsByUuid = "comment/getCommentsByUuid";
+    // 添加评论
+    public static String addComment = "comment/add";
 }
