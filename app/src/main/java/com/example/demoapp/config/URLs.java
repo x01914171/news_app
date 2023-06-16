@@ -15,4 +15,6 @@ public class URLs {
     public static final String Login = host+"admin/login/status";
     //用户注册
     public static final String Register = host+"user/add";
+    // 获取新闻
+    public static final String articles = "http://8.130.117.66:8888/articles";
 }
