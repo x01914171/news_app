@@ -1,0 +1,202 @@
+package com.example.demoapp.fragment;
+
+import android.content.Context;
+import android.os.Bundle;
+
+import androidx.annotation.NonNull;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+import androidx.viewpager2.widget.ViewPager2;
+
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import com.chad.library.adapter.base.listener.GridSpanSizeLookup;
+import com.example.demoapp.R;
+import com.example.demoapp.brvah.adapter.MyBannerAdapter;
+import com.example.demoapp.brvah.adapter.ProviderAdapter;
+import com.example.demoapp.brvah.bean.MultipleItemBean;
+import com.example.demoapp.config.URLs;
+import com.example.demoapp.factory.RequestSingletonFactory;
+import com.example.demoapp.vollley.MySingleton;
+import com.google.android.material.tabs.TabLayout;
+import com.youth.banner.Banner;
+import com.youth.banner.config.IndicatorConfig;
+import com.youth.banner.indicator.CircleIndicator;
+import com.youth.banner.listener.OnPageChangeListener;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+
+public class NewsChildFragment extends Fragment {
+
+    private String title;
+
+    //refresh刷新
+    private SwipeRefreshLayout refresh_layout;
+    //recycler_view列表
+    private RecyclerView recycler_view;
+    //适配器
+    ProviderAdapter providerAdapter;
+    //数据列表
+    List<MultipleItemBean> dataList;
+
+    //Banner
+    private Banner banner;
+    //banner数据列表
+    List<MultipleItemBean> bannerList;
+    //MyBannerAdapter
+    private MyBannerAdapter myBannerAdapter;
+    //mContext
+    private Context mContext;
+
+    public NewsChildFragment() {
+    }
+    public NewsChildFragment(String title) {
+        this.title = title;
+    }
+
+    public static NewsChildFragment newInstance() {
+        NewsChildFragment fragment = new NewsChildFragment();
+        return fragment;
+    }
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        mContext = getContext();
+    }
+
+    @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+                             Bundle savedInstanceState) {
+        View view = inflater.inflate(R.layout.fragment_news_child, container, false);
+        //绑定视图
+        initView(view);
+        //初始化数据
+        initListData();
+        return view;
+    }
+
+    //视图绑定
+    private void initView(View view) {
+        //refresh刷新
+        refresh_layout = (SwipeRefreshLayout) view.findViewById(R.id.refresh_layout);
+        //设置下拉刷新的颜色
+        refresh_layout.setColorSchemeResources(R.color.btn_pressed);
+        //recycler_view列表
+        recycler_view = (RecyclerView) view.findViewById(R.id.recycler_view);
+    }
+    private void initRecycleView() {
+        // 初始化RecyclerView
+        recycler_view.setLayoutManager(new GridLayoutManager(mContext, 3));
+        //初始化数据
+        dataList = new ArrayList<>();
+        //初始化适配器
+        providerAdapter = new ProviderAdapter(dataList);
+        providerAdapter.setGridSpanSizeLookup(new GridSpanSizeLookup() {
+            @Override
+            public int getSpanSize(@NonNull GridLayoutManager gridLayoutManager, int viewType, int position) {
+                return dataList.get(position).getSpanSize();
+            }
+        });
+        //设置适配器
+        recycler_view.setAdapter(providerAdapter);
+    }
+    public void initBanner() {
+        //初始化Banner视图与控件
+        View headView = LayoutInflater.from(mContext).inflate(R.layout.banner_layout, recycler_view, false);
+        banner = headView.findViewById(R.id.banner);
+        TextView title = headView.findViewById(R.id.title);
+        //添加Banner头部
+        providerAdapter.setHeaderView(headView);
+        //bannerList初始化
+        bannerList = new ArrayList<>();
+        //设置BannerAdapter
+        myBannerAdapter = new MyBannerAdapter(bannerList);
+        //添加生命周期观察者
+        banner.addBannerLifecycleObserver(this)
+                .setAdapter(myBannerAdapter)
+                .setIndicator(new CircleIndicator(mContext))
+                .setIndicatorGravity(IndicatorConfig.Direction.RIGHT)
+                .setIndicatorSelectedColorRes(R.color.indicator_selected)
+                .setIndicatorNormalColorRes(R.color.indicator_normal);
+        //指示器改变监听
+        banner.addOnPageChangeListener(new OnPageChangeListener() {
+            @Override
+            public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
+
+            }
+
+            @Override
+            public void onPageSelected(int position) {
+                title.setText(bannerList.get(position).getTitle());
+            }
+
+            @Override
+            public void onPageScrollStateChanged(int state) {
+
+            }
+        });
+    }
+    public void refreshData(List<MultipleItemBean> data, List<MultipleItemBean> bannerData) {
+        //Banner数据刷新
+        bannerList.clear();
+        bannerList.addAll(data);
+        myBannerAdapter.notifyDataSetChanged();
+        //recycleView数据刷新
+        dataList.clear();
+        dataList.addAll(bannerData);
+        providerAdapter.notifyDataSetChanged();
+    }
+    /**
+     * 获取数据
+     *
+     * @return
+     */
+    private List<MultipleItemBean> initListData() {
+        List<MultipleItemBean> data = new ArrayList<>();
+        MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(
+                RequestSingletonFactory.getInstance().getGETStringRequest(mContext, URLs.articles,
+                        response -> {
+                            try {
+                                JSONObject jsonObject = new JSONObject(response.toString());
+                                int code = jsonObject.getInt("code");
+                                if (code == 200) {
+                                    // 从JSONObject中获取"data"字段对应的JSONArray
+                                    JSONArray dataArray = jsonObject.getJSONArray("data");
+                                    // 遍历JSONArray并解析每个对象
+                                    for (int i = 0; i < dataArray.length(); i++) {
+                                        JSONObject dataObject = dataArray.getJSONObject(i);
+                                        MultipleItemBean multipleItemBean = new MultipleItemBean();
+                                        multipleItemBean.setId(dataObject.getInt("id"));
+                                        multipleItemBean.setTitle(dataObject.getString("title"));
+                                        multipleItemBean.setIntroduction(dataObject.getString("introduction"));
+                                        multipleItemBean.setLocUrl(dataObject.getString("locUrl"));
+                                        multipleItemBean.setType(MultipleItemBean.TYPE_ARTICLE);
+                                        data.add(multipleItemBean);
+                                        Log.d("data", multipleItemBean.toString());
+                                    }
+                                    //初始化RecycleView
+                                    initRecycleView();
+                                    //初始化Banner
+                                    initBanner();
+                                    refreshData(data, data);
+                                }
+                            } catch (Exception e) {
+                                e.printStackTrace();
+                            }
+                        }));
+        return data;
+    }
+}

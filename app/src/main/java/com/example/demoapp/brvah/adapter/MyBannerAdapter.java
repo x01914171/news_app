@@ -6,6 +6,7 @@ import android.widget.ImageView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.demoapp.R;
 import com.example.demoapp.brvah.bean.MultipleItemBean;
 import com.youth.banner.adapter.BannerAdapter;
 
@@ -35,7 +36,7 @@ public class MyBannerAdapter extends BannerAdapter<MultipleItemBean, MyBannerAda
 
     @Override
     public void onBindView(BannerViewHolder holder, MultipleItemBean data, int position, int size) {
-        // holder.imageView.setImageResource(data.imageRes);
+        holder.imageView.setImageResource(R.drawable.test);
     }
 
     class BannerViewHolder extends RecyclerView.ViewHolder {

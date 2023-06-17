@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="theme_color">#eb423d</color>
+    <color name="indicator_selected">#eb423d</color>
+    <color name="indicator_normal">#B1B1B1</color>
 
     <!-- 公共的 -->
     <color name="tab_main_text_1">#aaa</color>
