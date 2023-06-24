@@ -62,6 +62,8 @@ public class NewsFragment extends Fragment {
     //切换的Fragment
     private List<Fragment> fragmentList;
 
+    public static final String INTENT_INT_INDEX = "intent_int_index";
+
     public NewsFragment() {
     }
 
@@ -136,7 +138,7 @@ public class NewsFragment extends Fragment {
     private void initFragment() {
         fragmentList = new ArrayList<>();
         for (String s : URLs.tabName) {
-            fragmentList.add(new NewsChildFragment(s));
+            fragmentList.add(new NewsChildFragment(URLs.ArticleList,s,0));
         }
     }
 

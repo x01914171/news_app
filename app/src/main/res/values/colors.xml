@@ -84,4 +84,7 @@
     <color name="umeng_fb_color_btn_pressed">#ff1495f7</color>
     <color name="umeng_fb_color_btn_normal">#ff333333</color>
     <color name="light_black">#dfdfdf</color>
+
+
+    <color name="colorAccent">#D81B60</color>
 </resources>

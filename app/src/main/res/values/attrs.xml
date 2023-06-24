@@ -3,4 +3,8 @@
     <declare-styleable name="page">
         <attr name="is_last_item_to_next_or_stop" format="boolean" />
     </declare-styleable>
+    <!-- 源图片 -->
+    <attr name="src" format="reference"></attr>
+    <!-- 圆角大小 -->
+    <attr name="radius" format="dimension"></attr>
 </resources>

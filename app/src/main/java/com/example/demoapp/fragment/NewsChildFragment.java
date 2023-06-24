@@ -1,6 +1,9 @@
 package com.example.demoapp.fragment;
 
+import static android.content.ContentValues.TAG;
+
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -17,8 +20,13 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.chad.library.adapter.base.BaseProviderMultiAdapter;
+import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.listener.GridSpanSizeLookup;
+import com.chad.library.adapter.base.listener.OnItemClickListener;
 import com.example.demoapp.R;
+import com.example.demoapp.activity.NewsDisplayActivity;
+import com.example.demoapp.activity.VideoDisplayActivity;
 import com.example.demoapp.brvah.adapter.MyBannerAdapter;
 import com.example.demoapp.brvah.adapter.ProviderAdapter;
 import com.example.demoapp.brvah.bean.MultipleItemBean;
@@ -59,11 +67,15 @@ public class NewsChildFragment extends Fragment {
     private MyBannerAdapter myBannerAdapter;
     //mContext
     private Context mContext;
-
+    //  主界面四选项下标
+    private int index;
+    private String url;
     public NewsChildFragment() {
     }
-    public NewsChildFragment(String title) {
+    public NewsChildFragment(String url,String title,int index) {
         this.title = title;
+        this.url = url;
+        this.index = index;
     }
 
     public static NewsChildFragment newInstance() {
@@ -103,11 +115,30 @@ public class NewsChildFragment extends Fragment {
         //初始化数据
         dataList = new ArrayList<>();
         //初始化适配器
-        providerAdapter = new ProviderAdapter(dataList);
+        providerAdapter = new ProviderAdapter(mContext,dataList);
         providerAdapter.setGridSpanSizeLookup(new GridSpanSizeLookup() {
             @Override
             public int getSpanSize(@NonNull GridLayoutManager gridLayoutManager, int viewType, int position) {
                 return dataList.get(position).getSpanSize();
+            }
+        });
+        //条目点击事件
+        providerAdapter.setOnItemClickListener(new OnItemClickListener() {
+            @Override
+            public void onItemClick(@NonNull BaseQuickAdapter<?, ?> adapter, @NonNull View view, int position) {
+                Log.d("RVA", "TextViewHolderListener :" );
+                MultipleItemBean oneMultipleItemBean = dataList.get(position);
+                String html = URLs.host+oneMultipleItemBean.getLocUrl();
+                Log.i("RVA", html);
+
+                Intent i;
+                if (index==0){
+                    i = new Intent(mContext, NewsDisplayActivity.class);
+                }else {
+                    i = new Intent(mContext, VideoDisplayActivity.class);
+                }
+                i.putExtra("LINK", html);
+                mContext.startActivity(i);
             }
         });
         //设置适配器
@@ -167,7 +198,7 @@ public class NewsChildFragment extends Fragment {
     private List<MultipleItemBean> initListData() {
         List<MultipleItemBean> data = new ArrayList<>();
         MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(
-                RequestSingletonFactory.getInstance().getGETStringRequest(mContext, URLs.articles,
+                RequestSingletonFactory.getInstance().getGETStringRequest(mContext, url,
                         response -> {
                             try {
                                 JSONObject jsonObject = new JSONObject(response.toString());

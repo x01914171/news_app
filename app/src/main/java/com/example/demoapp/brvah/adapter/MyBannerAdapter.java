@@ -47,4 +47,5 @@ public class MyBannerAdapter extends BannerAdapter<MultipleItemBean, MyBannerAda
             this.imageView = view;
         }
     }
+
 }
