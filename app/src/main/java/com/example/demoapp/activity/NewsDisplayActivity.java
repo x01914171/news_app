@@ -167,7 +167,7 @@ public class NewsDisplayActivity extends AppCompatActivity {
         // comment
         gson = new Gson();
         editor = findViewById(R.id.reply_editor);
-        button = findViewById(R.id.button);
+        button = findViewById(R.id.sendReply);
         //获取用户信息
         preferences = getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
         if(preferences.contains("username")){

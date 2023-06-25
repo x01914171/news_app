@@ -1,0 +1,43 @@
+package com.example.demoapp.activity;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.Toast;
+
+import com.example.demoapp.R;
+
+public class settingInfoActivity extends AppCompatActivity {
+
+    private Context mContext;
+    private SharedPreferences preferences;
+
+    private Button exit;
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_setting_info);
+        mContext = this;
+
+        exit = findViewById(R.id.exitbtn);
+        exit.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                preferences = mContext.getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
+                if(preferences.contains("username")){
+                    SharedPreferences.Editor editor = preferences.edit();
+                    editor.clear();
+                    editor.commit();
+                    Toast.makeText(mContext, "退出成功", Toast.LENGTH_SHORT).show();
+                }else {
+                    Toast.makeText(mContext, "退出失败", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+
+    }
+}

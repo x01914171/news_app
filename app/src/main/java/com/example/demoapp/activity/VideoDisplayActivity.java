@@ -198,7 +198,7 @@ public class VideoDisplayActivity extends AppCompatActivity {
         // comment
         gson = new Gson();
         editor = findViewById(R.id.reply_editor);
-        button = findViewById(R.id.button);
+        button = findViewById(R.id.sendReply);
         //用户信息
         //获取用户信息
         preferences = getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);

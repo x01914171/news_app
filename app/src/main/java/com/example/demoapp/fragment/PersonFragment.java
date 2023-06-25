@@ -9,12 +9,16 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.ImageButton;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.fragment.app.Fragment;
 
 import com.example.demoapp.R;
 import com.example.demoapp.activity.LoginActivity;
+import com.example.demoapp.activity.PersonInfoActivity;
+import com.example.demoapp.activity.settingInfoActivity;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -35,9 +39,12 @@ public class PersonFragment extends Fragment {
     //登录按钮+用户头像
     private Button user_avatar;
 
+    private ImageButton setting,search;
+    private LinearLayout info;
     private TextView user_name;
     // 信息传递
     private SharedPreferences preferences;
+    private View view;
     public PersonFragment() {
         // Required empty public constructor
     }
@@ -68,36 +75,90 @@ public class PersonFragment extends Fragment {
             mParam2 = getArguments().getString(ARG_PARAM2);
         }
 
+    }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        changeLoginInfo();
     }
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_person,container,false);
+        view = inflater.inflate(R.layout.fragment_person,container,false);
         //--------------------初始化视图--------------------//
         //登录按钮+用户头像
         user_avatar = (Button) view.findViewById(R.id.user_avatar);
-
-
+        info = view.findViewById(R.id.info);
         // 刷新用户信息
         user_name=view.findViewById(R.id.user_name);
         // 获取用户信息
+        changeLoginInfo();
+        return view;
+    }
+
+    private void changeLoginInfo(){
         preferences = getContext().getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
         if(preferences.contains("username")){
-            user_name.setText(preferences.getString("username", ""));}
-        Log.d("用户信息",preferences.getString("username", ""));
 
-        //设置点击事件
-        user_avatar.setOnClickListener(new View.OnClickListener() {
+            user_name.setText(preferences.getString("username", ""));
+            Log.d("用户信息",preferences.getString("username", ""));
+            user_avatar.setText("");
+            info.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+//                    跳出个人信息页面
+                    Intent info = new Intent();
+                    info.setClass(getContext(), PersonInfoActivity.class);
+                    startActivity(info);
+                }
+            });
+            user_avatar.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+//                    查看头像
+                }
+            });
+        }else {
+            user_avatar.setText("登录");
+            //设置点击事件
+            user_avatar.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Intent login = new Intent();
+                    login.setClass(getContext(), LoginActivity.class);
+                    startActivity(login);
+                }
+            });
+            info.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+//                    查看头像
+                }
+            });
+
+            user_name.setText("请登录");
+            Log.i("login","无登录信息");
+        }
+
+        setting= (ImageButton) view.findViewById(R.id.setting);
+        search= (ImageButton) view.findViewById(R.id.search);
+        search.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent login = new Intent();
-                login.setClass(getContext(), LoginActivity.class);
-                startActivity(login);
+
+            }
+        });
+        setting.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent setinfo = new Intent();
+                setinfo.setClass(getContext(), settingInfoActivity.class);
+                startActivity(setinfo);
             }
         });
 
-        return view;
+
     }
 }
