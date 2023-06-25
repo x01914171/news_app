@@ -1,4 +1,4 @@
-package com.example.demoapp.util;
+package com.example.demoapp.bean.util;
 
 
 import com.example.demoapp.bean.Res;

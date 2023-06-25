@@ -25,15 +25,28 @@
             <WebView
                 android:id="@+id/myWebview"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent" />
+                android:layout_height="200dp" />
+
 
 
             <com.jidcoo.android.widget.commentview.CommentView
-                android:id="@+id/commentView"
+                android:id="@+id/myCommentView"
+                android:layout_weight="1"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"/>
+                android:layout_height="200dp" />
+
+
 
         </LinearLayout>
     </ScrollView>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <include
+            layout="@layout/editor"
+            android:visibility="visible" />
+    </LinearLayout>
+
 </LinearLayout>
 

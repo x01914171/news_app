@@ -138,6 +138,7 @@ public class NewsChildFragment extends Fragment {
                     i = new Intent(mContext, VideoDisplayActivity.class);
                 }
                 i.putExtra("LINK", html);
+                i.putExtra("NAME","v42d66de3-72cb-4d5f-8c5e-0cb9b5e4df11");
                 mContext.startActivity(i);
             }
         });

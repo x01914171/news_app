@@ -20,7 +20,7 @@ import com.android.volley.toolbox.JsonObjectRequest;
 import com.example.demoapp.R;
 import com.example.demoapp.bean.Res;
 import com.example.demoapp.config.URLs;
-import com.example.demoapp.util.JSONParser;
+import com.example.demoapp.bean.util.JSONParser;
 import com.example.demoapp.vollley.MySingleton;
 
 import org.json.JSONObject;

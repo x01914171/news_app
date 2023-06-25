@@ -7,10 +7,7 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
-import android.text.SpannableString;
 import android.text.TextUtils;
-import android.text.style.ForegroundColorSpan;
-import android.text.style.StyleSpan;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
@@ -26,16 +23,14 @@ import com.android.volley.toolbox.JsonObjectRequest;
 import com.example.demoapp.R;
 import com.example.demoapp.bean.Res;
 import com.example.demoapp.config.URLs;
-import com.example.demoapp.util.JSONParser;
-import com.example.demoapp.util.StringUtils;
+import com.example.demoapp.bean.util.JSONParser;
+import com.example.demoapp.bean.util.StringUtils;
 import com.example.demoapp.vollley.MySingleton;
 
 import org.json.JSONObject;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class RegisterActivity extends AppCompatActivity {
 
