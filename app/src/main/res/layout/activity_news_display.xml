@@ -25,13 +25,12 @@
             <WebView
                 android:id="@+id/myWebview"
                 android:layout_width="match_parent"
-                android:layout_height="200dp" />
+                android:layout_height="wrap_content" />
 
 
 
             <com.jidcoo.android.widget.commentview.CommentView
                 android:id="@+id/myCommentView"
-                android:layout_weight="1"
                 android:layout_width="match_parent"
                 android:layout_height="200dp" />
 

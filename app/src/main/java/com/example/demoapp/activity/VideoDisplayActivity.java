@@ -5,6 +5,7 @@ import static com.example.demoapp.bean.util.HttpServer.IP;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.LinearLayoutCompat;
 import androidx.appcompat.widget.Toolbar;
 import androidx.constraintlayout.solver.Cache;
 
@@ -27,6 +28,7 @@ import android.webkit.WebViewClient;
 import android.widget.AbsListView;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -39,10 +41,18 @@ import com.example.demoapp.bean.util.HttpServer;
 import com.example.demoapp.bean.util.JSONParser;
 import com.example.demoapp.config.URLs;
 import com.example.demoapp.vollley.MySingleton;
+import com.google.android.exoplayer2.C;
+import com.google.android.exoplayer2.ExoPlayer;
 import com.google.android.exoplayer2.ExoPlayerFactory;
+import com.google.android.exoplayer2.Format;
+import com.google.android.exoplayer2.Player;
 import com.google.android.exoplayer2.SimpleExoPlayer;
 import com.google.android.exoplayer2.source.MediaSource;
 import com.google.android.exoplayer2.source.ProgressiveMediaSource;
+import com.google.android.exoplayer2.source.TrackGroupArray;
+import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
+import com.google.android.exoplayer2.trackselection.MappingTrackSelector;
+import com.google.android.exoplayer2.trackselection.TrackSelector;
 import com.google.android.exoplayer2.ui.AspectRatioFrameLayout;
 import com.google.android.exoplayer2.ui.PlayerView;
 import com.google.android.exoplayer2.upstream.DataSource;
@@ -199,10 +209,47 @@ public class VideoDisplayActivity extends AppCompatActivity {
 
         //exo
         playerView = findViewById(R.id.player_view);
-        playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FILL);
+        playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_ZOOM);
         player = ExoPlayerFactory.newSimpleInstance(this); // 创建SimpleExoPlayer实例
         playerView.setPlayer(player); // 将player关联到playerView
 
+        // 获取轨道选择器的实例
+        DefaultTrackSelector trackSelector = (DefaultTrackSelector) player.getTrackSelector();
+
+        player.addListener(new Player.EventListener() {
+            @Override
+            public void onPlayerStateChanged(boolean playWhenReady, int playbackState) {
+                if (playbackState == Player.STATE_READY && trackSelector != null) {
+                    // 获取轨道选择器的实例
+                    DefaultTrackSelector trackSelector = (DefaultTrackSelector) player.getTrackSelector();
+
+                    // 获取当前选择的视频轨道索引
+                    int videoRendererIndex = 0; // 假设这是视频轨道所在的渲染器索引
+                    MappingTrackSelector.MappedTrackInfo mappedTrackInfo = trackSelector.getCurrentMappedTrackInfo();
+                    if (mappedTrackInfo != null) {
+                        TrackGroupArray trackGroups = mappedTrackInfo.getTrackGroups(videoRendererIndex);
+                        if (trackGroups.length > 0) {
+                            Format videoFormat = trackGroups.get(0).getFormat(videoRendererIndex);
+
+                            // 获取视频的宽度和高度
+                            int videoWidth = videoFormat.width;
+                            int videoHeight = videoFormat.height;
+                            Log.d("width", String.valueOf(videoWidth));
+                            Log.d("height", String.valueOf(videoHeight));
+                            // 在此处使用视频的宽度和高度进行操作
+                            // 设置 PlayerView 的宽度和高度
+                            LinearLayout.LayoutParams layoutParams = (LinearLayout.LayoutParams) playerView.getLayoutParams();
+//                            layoutParams.width = videoWidth;
+                            layoutParams.height = videoHeight;
+                            playerView.setLayoutParams(layoutParams);
+                        }
+                    }
+                }
+            }
+        });
+
+// 开始加载媒体并准备播放器
+        player.prepare();
 
         // comment
         gson = new Gson();
@@ -225,7 +272,6 @@ public class VideoDisplayActivity extends AppCompatActivity {
                         reply.setReply(data);
                         reply.setDate(System.currentTimeMillis());
                         reply.setPid(pid);
-//                        load(IP+"?");
                         send(reply,5);
                     } else if (isReply && !isChildReply) {
                         //现在需要构建一个回复数据实体类
@@ -276,7 +322,7 @@ public class VideoDisplayActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-//        link = "https://v.api.aa1.cn/api/api-video-gaoxiao/index.php?aa1=rf7y8w5yf79u8hwf4";
+        link = "https://v.api.aa1.cn/api/api-video-gaoxiao/index.php?aa1=rf7y8w5yf79u8hwf4";
         Uri videoUri = Uri.parse(link);
 
         // 创建一个默认的Cache实例
