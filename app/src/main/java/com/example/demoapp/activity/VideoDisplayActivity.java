@@ -84,6 +84,7 @@ public class VideoDisplayActivity extends AppCompatActivity {
     private String link;
     private String uuid;
 
+    private SimpleCache cache;
 
     //comment
     private CommentView commentView;
@@ -326,7 +327,7 @@ public class VideoDisplayActivity extends AppCompatActivity {
         Uri videoUri = Uri.parse(link);
 
         // 创建一个默认的Cache实例
-        SimpleCache cache = MySingleton.getCache(context);
+        cache = MySingleton.getCache(context);
 
         // 使用DefaultDataSourceFactory创建数据源工厂，并使用CacheDataSourceFactory包装它以支持缓存
         DataSource.Factory dataSourceFactory = new DefaultDataSourceFactory(this, "exoplayer-sample");
@@ -338,6 +339,7 @@ public class VideoDisplayActivity extends AppCompatActivity {
 
         player.prepare(mediaSource);
         player.setPlayWhenReady(true); // 自动开始播放视频
+
     }
     @Override
     protected void onPause() {
@@ -348,6 +350,12 @@ public class VideoDisplayActivity extends AppCompatActivity {
     private MediaSource buildMediaSource(Uri uri) {
         DataSource.Factory dataSourceFactory = new DefaultDataSourceFactory(this, "exoplayer-sample");
         return new ProgressiveMediaSource.Factory(dataSourceFactory).createMediaSource(uri);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+//        if(cache!=null){cache.release();}
     }
 
     @TargetApi(19)
