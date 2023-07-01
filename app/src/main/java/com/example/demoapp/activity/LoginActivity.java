@@ -2,6 +2,7 @@ package com.example.demoapp.activity;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
@@ -77,6 +78,12 @@ public class LoginActivity extends AppCompatActivity {
                                     Log.d("login_response",res.toString());
                                     Toast.makeText(mContext, "登录成功", Toast.LENGTH_SHORT).show();
                                     // 跳转回去，用户数据回显
+                                    // 保存用户信息
+                                    SharedPreferences preferences = getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
+                                    SharedPreferences.Editor editor = preferences.edit();
+                                    editor.putString("username", username);
+                                    editor.putString("password", password);
+                                    editor.apply();
                                     finish();
                                 }else{
                                     Toast.makeText(mContext, "登录失败，请检查用户名与密码", Toast.LENGTH_SHORT).show();

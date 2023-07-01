@@ -191,7 +191,6 @@ public class AudioPlayActivity extends AppCompatActivity {
         }
 //
 //
-//        webView = (WebView) findViewById(R.id.myWebview_video);
         Bundle extras = getIntent().getExtras();
         if (extras != null) {
             link = extras.getString("LINK");
@@ -246,7 +245,7 @@ public class AudioPlayActivity extends AppCompatActivity {
         // comment
         gson = new Gson();
         user = findViewById(R.id.user);
-        editor = findViewById(R.id.editor);
+        editor = findViewById(R.id.reply_editor);
         button = findViewById(R.id.button);
         // 回复事件
         button.setOnClickListener(new View.OnClickListener() {

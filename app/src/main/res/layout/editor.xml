@@ -20,18 +20,6 @@
 
 
         <EditText
-            android:id="@+id/user"
-            android:layout_width="wrap_content"
-            android:hint="用户"
-            android:textSize="14sp"
-            android:textColor="@color/colorAccent"
-            android:singleLine="true"
-            android:maxLength="5"
-            android:layout_marginRight="10dp"
-            android:layout_height="match_parent"
-            android:background="@null" />
-
-        <EditText
             android:id="@+id/reply_editor"
             android:layout_width="match_parent"
             android:text="123"

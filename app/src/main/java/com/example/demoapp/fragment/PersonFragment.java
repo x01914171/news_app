@@ -1,11 +1,15 @@
 package com.example.demoapp.fragment;
 
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.TextView;
 
 import androidx.fragment.app.Fragment;
 
@@ -31,6 +35,9 @@ public class PersonFragment extends Fragment {
     //登录按钮+用户头像
     private Button user_avatar;
 
+    private TextView user_name;
+    // 信息传递
+    private SharedPreferences preferences;
     public PersonFragment() {
         // Required empty public constructor
     }
@@ -60,6 +67,8 @@ public class PersonFragment extends Fragment {
             mParam1 = getArguments().getString(ARG_PARAM1);
             mParam2 = getArguments().getString(ARG_PARAM2);
         }
+
+
     }
 
     @Override
@@ -78,6 +87,14 @@ public class PersonFragment extends Fragment {
                 startActivity(login);
             }
         });
+
+        // 刷新用户信息
+        user_name=view.findViewById(R.id.user_name);
+        // 获取用户信息
+        preferences = getContext().getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
+        if(preferences.contains("username")){
+            user_name.setText(preferences.getString("username", ""));}
+            Log.d("用户信息",preferences.getString("username", ""));
         return view;
     }
 }

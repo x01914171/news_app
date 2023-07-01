@@ -9,6 +9,7 @@ import androidx.appcompat.widget.Toolbar;
 
 import android.annotation.TargetApi;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -64,12 +65,13 @@ public class NewsDisplayActivity extends AppCompatActivity {
     private CommentView commentView;
     private String data;
     private Gson gson;
-    private EditText user, editor;
+    private EditText editor;
     private Button button;
     private boolean isReply = false;
     private boolean isChildReply = false;
     private int cp, rp;
     private long fid, pid;
+    private SharedPreferences preferences;
     private DefaultCommentModel.Comment.Reply reply;
 
     /**
@@ -162,6 +164,18 @@ public class NewsDisplayActivity extends AppCompatActivity {
         initWindow();
         setContentView(R.layout.activity_news_display);
         context = this;
+        // comment
+        gson = new Gson();
+        editor = findViewById(R.id.reply_editor);
+        button = findViewById(R.id.button);
+        //获取用户信息
+        preferences = getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
+        if(preferences.contains("username")){
+            button.setEnabled(true);
+        }else {
+            button.setEnabled(false);
+        }
+
 
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -193,21 +207,14 @@ public class NewsDisplayActivity extends AppCompatActivity {
             }
         });
 
-        // comment
-        gson = new Gson();
-        user = findViewById(R.id.user);
-        editor = findViewById(R.id.reply_editor);
-        button = findViewById(R.id.button);
         // 回复事件
         button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-
                 // 隐藏输入法
                 InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-                imm.hideSoftInputFromWindow(user.getWindowToken(), 0);
                 imm.hideSoftInputFromWindow(editor.getWindowToken(), 0);
-                String userStr = user.getText().toString();
+                String userStr = preferences.getString("username", "");
                 String data = editor.getText().toString();
                 if (!userStr.isEmpty() && !data.isEmpty()) {
 //                    if (isReply && isChildReply) {
