@@ -6,9 +6,14 @@ import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.ImageLoader;
 import com.android.volley.toolbox.Volley;
+import com.google.android.exoplayer2.upstream.cache.LeastRecentlyUsedCacheEvictor;
+import com.google.android.exoplayer2.upstream.cache.SimpleCache;
+
+import java.io.File;
 
 
 public class MySingleton {
+    private static SimpleCache instance;
     private static MySingleton mInstance;
     private RequestQueue mRequestQueue;
     private ImageLoader mImageLoader;
@@ -79,6 +84,12 @@ public class MySingleton {
             mRequestQueue.cancelAll(tag);
         }
     }
-
+    public static synchronized SimpleCache getCache(Context context) {
+        if (instance == null) {
+            File cacheDir = new File(context.getApplicationContext().getCacheDir(), "media_cache");
+            instance = new SimpleCache(cacheDir, new LeastRecentlyUsedCacheEvictor(100 * 1024 * 1024)); // 设置缓存大小为100MB
+        }
+        return instance;
+    }
 
 }

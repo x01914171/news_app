@@ -318,7 +318,7 @@ public class AudioPlayActivity extends AppCompatActivity {
         Uri videoUri = Uri.parse(link);
 
         // 创建一个默认的Cache实例
-        SimpleCache cache = new SimpleCache(new File(getCacheDir(), "media_cache"), new LeastRecentlyUsedCacheEvictor(100 * 1024 * 1024)); // 设置缓存大小为100MB
+        SimpleCache cache = MySingleton.getCache(context);
 
         // 使用DefaultDataSourceFactory创建数据源工厂，并使用CacheDataSourceFactory包装它以支持缓存
         DataSource.Factory dataSourceFactory = new DefaultDataSourceFactory(this, "exoplayer-sample");
