@@ -24,5 +24,5 @@ public class URLs {
     // 评论内容
     public static String getCommentsByUuid = "comment/getCommentsByUuid";
     // 添加评论
-    public static String addComment = "comment/add";
+    public static String addComment = host+"comment/add";
 }

@@ -23,6 +23,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.view.inputmethod.InputMethodManager;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.AbsListView;
@@ -161,15 +162,15 @@ public class VideoDisplayActivity extends AppCompatActivity {
         map.put("content",reply.reply );//123
         map.put("createTime",reply.date);
         map.put("userId",reply.replierName);
-        MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest("http://8.130.117.66:8888//comment/getCommentsByUuid", new JSONObject(map),
+        MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.addComment, new JSONObject(map),
                 new Response.Listener() {
                     @Override
                     public void onResponse(Object response) {
                         Res res = JSONParser.parseJson(response.toString());
                         if (res.isSuccess()){
                             Log.d("login_response",res.toString());
-                            Toast.makeText(context, "登录成功", Toast.LENGTH_SHORT).show();
-                            finish();
+                            Toast.makeText(context, "评论成功", Toast.LENGTH_SHORT).show();
+                            load(IP + "?uuid="+uuid, 2);
                         }else{
                             Toast.makeText(context, "登录失败，请检查用户名与密码", Toast.LENGTH_SHORT).show();
                         }
@@ -255,12 +256,17 @@ public class VideoDisplayActivity extends AppCompatActivity {
         // comment
         gson = new Gson();
         user = findViewById(R.id.user);
-        editor = findViewById(R.id.editor);
+        editor = findViewById(R.id.reply_editor);
         button = findViewById(R.id.button);
         // 回复事件
         button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+
+                // 隐藏输入法
+                InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+                imm.hideSoftInputFromWindow(user.getWindowToken(), 0);
+                imm.hideSoftInputFromWindow(editor.getWindowToken(), 0);
                 String userStr = user.getText().toString();
                 String data = editor.getText().toString();
                 if (!userStr.isEmpty() && !data.isEmpty()) {
@@ -402,6 +408,8 @@ public class VideoDisplayActivity extends AppCompatActivity {
         @Override
         public void complete() {
             //加载完成后的操作
+            Toast.makeText(VideoDisplayActivity.this, "刷新成功", Toast.LENGTH_LONG).show();
+
         }
 
         @Override
@@ -419,7 +427,7 @@ public class VideoDisplayActivity extends AppCompatActivity {
         @Override
         public void loading(int currentPage, int willLoadPage, boolean isLoadedAllPages) {
             if (!isLoadedAllPages) {
-                load(IP + "/api?do=gc&currentPage=" + willLoadPage, 3);
+                load(IP + "?uuid="+uuid, 2);;
             }
         }
 
@@ -470,6 +478,7 @@ public class VideoDisplayActivity extends AppCompatActivity {
             cp = position;
             isChildReply = false;
             fid = comment.getFid();
+            editor.setText("");
             editor.setHint("回复@" + comment.getPosterName() + ":");
         }
 
@@ -481,6 +490,7 @@ public class VideoDisplayActivity extends AppCompatActivity {
             isChildReply = true;
             fid = reply.getKid();
             pid = reply.getId();
+            editor.setText("");
             editor.setHint("回复@" + reply.getReplierName() + ":");
         }
     }
@@ -489,11 +499,11 @@ public class VideoDisplayActivity extends AppCompatActivity {
 
         @Override
         public void onScroll(AbsListView view, int firstVisibleItem, int visibleItemCount, int totalItemCount) {
-            isReply = false;
-            if (editor.getText().toString().length() > 0) {
-                editor.setText("");
-            }
-            editor.setHint("发表你的评论吧~");
+//            isReply = false;
+//            if (editor.getText().toString().length() > 0) {
+//                editor.setText("");
+//            }
+//            editor.setHint("发表你的评论吧~");
         }
 
         @Override

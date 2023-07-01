@@ -19,6 +19,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.view.inputmethod.InputMethodManager;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.AbsListView;
@@ -58,7 +59,6 @@ public class NewsDisplayActivity extends AppCompatActivity {
     private TextView authorAndTime;
     private String link;
     private String uuid;
-    private final String template = "<p><img src='LINK'/></p>";
 
     //comment
     private CommentView commentView;
@@ -86,7 +86,6 @@ public class NewsDisplayActivity extends AppCompatActivity {
                         return;
                     }
                     commentView.loadComplete(JSONParser.getConmment(data));
-
                     break;
                 case 2:
                     if (data == null) {
@@ -135,15 +134,15 @@ public class NewsDisplayActivity extends AppCompatActivity {
         map.put("content",reply.reply );//123
         map.put("createTime",reply.date);
         map.put("userId",reply.replierName);
-        MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest("http://8.130.117.66:8888//comment/getCommentsByUuid", new JSONObject(map),
+        MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.addComment, new JSONObject(map),
                 new Response.Listener() {
                     @Override
                     public void onResponse(Object response) {
                         Res res = JSONParser.parseJson(response.toString());
                         if (res.isSuccess()){
                             Log.d("login_response",res.toString());
-                            Toast.makeText(context, "登录成功", Toast.LENGTH_SHORT).show();
-                            finish();
+                            Toast.makeText(context, "评论成功", Toast.LENGTH_SHORT).show();
+                            load(IP + "?uuid="+uuid, 2);
                         }else{
                             Toast.makeText(context, "登录失败，请检查用户名与密码", Toast.LENGTH_SHORT).show();
                         }
@@ -197,12 +196,17 @@ public class NewsDisplayActivity extends AppCompatActivity {
         // comment
         gson = new Gson();
         user = findViewById(R.id.user);
-        editor = findViewById(R.id.editor);
+        editor = findViewById(R.id.reply_editor);
         button = findViewById(R.id.button);
         // 回复事件
         button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+
+                // 隐藏输入法
+                InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+                imm.hideSoftInputFromWindow(user.getWindowToken(), 0);
+                imm.hideSoftInputFromWindow(editor.getWindowToken(), 0);
                 String userStr = user.getText().toString();
                 String data = editor.getText().toString();
                 if (!userStr.isEmpty() && !data.isEmpty()) {
@@ -215,7 +219,6 @@ public class NewsDisplayActivity extends AppCompatActivity {
                         reply.setReply(data);
                         reply.setDate(System.currentTimeMillis());
                         reply.setPid(pid);
-//                        load(IP+"?");
                         send(reply,5);
                     } else if (isReply && !isChildReply) {
                         //现在需要构建一个回复数据实体类
@@ -308,6 +311,8 @@ public class NewsDisplayActivity extends AppCompatActivity {
         @Override
         public void complete() {
             //加载完成后的操作
+            Toast.makeText(NewsDisplayActivity.this, "刷新成功", Toast.LENGTH_LONG).show();
+
         }
 
         @Override
@@ -396,10 +401,10 @@ public class NewsDisplayActivity extends AppCompatActivity {
         @Override
         public void onScroll(AbsListView view, int firstVisibleItem, int visibleItemCount, int totalItemCount) {
             isReply = false;
-            if (editor.getText().toString().length() > 0) {
-                editor.setText("");
-            }
-            editor.setHint("发表你的评论吧~");
+//            if (editor.getText().toString().length() > 0) {
+//                editor.setText("");
+//            }
+//            editor.setHint("发表你的评论吧~");
         }
 
         @Override

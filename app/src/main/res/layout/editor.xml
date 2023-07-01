@@ -32,9 +32,9 @@
             android:background="@null" />
 
         <EditText
-            android:id="@+id/editor"
+            android:id="@+id/reply_editor"
             android:layout_width="match_parent"
-            android:hint="发表你的评论吧"
+            android:text="123"
             android:textSize="14sp"
             android:singleLine="true"
             android:layout_height="match_parent"
