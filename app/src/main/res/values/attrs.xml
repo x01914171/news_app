@@ -7,4 +7,10 @@
     <attr name="src" format="reference"></attr>
     <!-- 圆角大小 -->
     <attr name="radius" format="dimension"></attr>
+    <declare-styleable name="CircleTimeBar">
+        <attr name="round_width" format="dimension" />
+        <attr name="played_color" format="color" />
+        <attr name="buffer_color" format="color" />
+        <attr name="unplayed_color" format="color" />
+    </declare-styleable>
 </resources>

@@ -25,6 +25,7 @@ import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.listener.GridSpanSizeLookup;
 import com.chad.library.adapter.base.listener.OnItemClickListener;
 import com.example.demoapp.R;
+import com.example.demoapp.activity.AudioPlayActivity;
 import com.example.demoapp.activity.NewsDisplayActivity;
 import com.example.demoapp.activity.VideoDisplayActivity;
 import com.example.demoapp.brvah.adapter.MyBannerAdapter;
@@ -134,8 +135,10 @@ public class NewsChildFragment extends Fragment {
                 Intent i;
                 if (index==0){
                     i = new Intent(mContext, NewsDisplayActivity.class);
-                }else {
+                } else if (index==1) {
                     i = new Intent(mContext, VideoDisplayActivity.class);
+                } else {
+                    i = new Intent(mContext, AudioPlayActivity.class);
                 }
                 i.putExtra("LINK", html);
                 i.putExtra("NAME","v42d66de3-72cb-4d5f-8c5e-0cb9b5e4df11");

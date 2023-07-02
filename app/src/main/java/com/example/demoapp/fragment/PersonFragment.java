@@ -78,6 +78,16 @@ public class PersonFragment extends Fragment {
         //--------------------初始化视图--------------------//
         //登录按钮+用户头像
         user_avatar = (Button) view.findViewById(R.id.user_avatar);
+
+
+        // 刷新用户信息
+        user_name=view.findViewById(R.id.user_name);
+        // 获取用户信息
+        preferences = getContext().getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
+        if(preferences.contains("username")){
+            user_name.setText(preferences.getString("username", ""));}
+        Log.d("用户信息",preferences.getString("username", ""));
+
         //设置点击事件
         user_avatar.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -88,13 +98,6 @@ public class PersonFragment extends Fragment {
             }
         });
 
-        // 刷新用户信息
-        user_name=view.findViewById(R.id.user_name);
-        // 获取用户信息
-        preferences = getContext().getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
-        if(preferences.contains("username")){
-            user_name.setText(preferences.getString("username", ""));}
-            Log.d("用户信息",preferences.getString("username", ""));
         return view;
     }
 }

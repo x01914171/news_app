@@ -8,11 +8,17 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
 import android.annotation.TargetApi;
+import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
+import android.content.ServiceConnection;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
 import android.os.Message;
 import android.util.Log;
 import android.view.Gravity;
@@ -20,9 +26,11 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.AbsListView;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -35,6 +43,11 @@ import com.example.demoapp.bean.Res;
 import com.example.demoapp.bean.util.HttpServer;
 import com.example.demoapp.bean.util.JSONParser;
 import com.example.demoapp.config.URLs;
+import com.example.demoapp.myplayer.Chapter;
+import com.example.demoapp.myplayer.ExoPlayerManager;
+import com.example.demoapp.myplayer.ExoPlayerService;
+import com.example.demoapp.myplayer.LogUtil;
+import com.example.demoapp.permission.FloatWindowManager;
 import com.example.demoapp.vollley.MySingleton;
 import com.google.android.exoplayer2.ExoPlayerFactory;
 import com.google.android.exoplayer2.Format;
@@ -46,12 +59,15 @@ import com.google.android.exoplayer2.source.TrackGroupArray;
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
 import com.google.android.exoplayer2.trackselection.MappingTrackSelector;
 import com.google.android.exoplayer2.ui.AspectRatioFrameLayout;
+import com.google.android.exoplayer2.ui.DefaultTimeBar;
 import com.google.android.exoplayer2.ui.PlayerView;
+import com.google.android.exoplayer2.ui.TimeBar;
 import com.google.android.exoplayer2.upstream.DataSource;
 import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory;
 import com.google.android.exoplayer2.upstream.cache.CacheDataSourceFactory;
 import com.google.android.exoplayer2.upstream.cache.LeastRecentlyUsedCacheEvictor;
 import com.google.android.exoplayer2.upstream.cache.SimpleCache;
+import com.google.android.exoplayer2.util.Util;
 import com.google.gson.Gson;
 import com.jidcoo.android.widget.commentview.CommentView;
 import com.jidcoo.android.widget.commentview.callback.OnCommentLoadMoreCallback;
@@ -65,28 +81,56 @@ import com.jidcoo.android.widget.commentview.defaults.DefaultViewStyleConfigurat
 import org.json.JSONObject;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
-public class AudioPlayActivity extends AppCompatActivity {
+import butterknife.BindView;
+import butterknife.ButterKnife;
+import butterknife.OnClick;
+import butterknife.Unbinder;
+
+public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerService.OnProgressLis {
     //    private SystemBarTintManager tintManager;
     private Context context;
-    private PlayerView playerView;
-    private SimpleExoPlayer player;
     private String link;
     private String uuid;
-
-
     //comment
     private CommentView commentView;
     private String data;
     private Gson gson;
-    private EditText user, editor;
+    private EditText editor;
     private Button button;
     private boolean isReply = false;
     private boolean isChildReply = false;
     private int cp, rp;
     private long fid, pid;
+
+    @BindView(R.id.iv_music_previous)
+    ImageView ivPrevious;
+    @BindView(R.id.iv_music_next)
+    ImageView ivNext;
+    @BindView(R.id.tv_start_time)
+    TextView tvStartTime;
+    @BindView(R.id.tv_end_time)
+    TextView tvEndTime;
+    @BindView(R.id.iv_cover)
+    ImageView ivCover;
+    @BindView(R.id.iv_audio_switch)
+    ImageView ivStop;
+    @BindView(R.id.exo_progress)
+    DefaultTimeBar timeBar;
+    private List<Chapter> chapterList = new ArrayList<>();
+    @BindView(R.id.btn_show_floating)
+    Button btnFloating;
+    Unbinder unbinder;
+    private ExoPlayerService mService;
+    private Intent serviceIntent;
+    private ServiceConnection serviceConnection;
+
+    // 用户信息
+    private SharedPreferences preferences;
     private DefaultCommentModel.Comment.Reply reply;
 
     /**
@@ -152,15 +196,15 @@ public class AudioPlayActivity extends AppCompatActivity {
         map.put("content",reply.reply );//123
         map.put("createTime",reply.date);
         map.put("userId",reply.replierName);
-        MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest("http://8.130.117.66:8888//comment/getCommentsByUuid", new JSONObject(map),
+        MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.addComment, new JSONObject(map),
                 new Response.Listener() {
                     @Override
                     public void onResponse(Object response) {
                         Res res = JSONParser.parseJson(response.toString());
                         if (res.isSuccess()){
                             Log.d("login_response",res.toString());
-                            Toast.makeText(context, "登录成功", Toast.LENGTH_SHORT).show();
-                            finish();
+                            Toast.makeText(context, "评论成功", Toast.LENGTH_SHORT).show();
+                            load(IP + "?uuid="+uuid, 2);
                         }else{
                             Toast.makeText(context, "登录失败，请检查用户名与密码", Toast.LENGTH_SHORT).show();
                         }
@@ -178,8 +222,24 @@ public class AudioPlayActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         initWindow();
-        setContentView(R.layout.activity_videos_display);
+        setContentView(R.layout.activity_audio_play);
         context = this;
+
+        unbinder = ButterKnife.bind(this);
+        initWidget();
+
+        // comment
+        gson = new Gson();
+        editor = findViewById(R.id.reply_editor);
+        button = findViewById(R.id.button);
+        //用户信息
+        //获取用户信息
+        preferences = getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
+        if(preferences.contains("username")){
+            button.setEnabled(true);
+        }else {
+            button.setEnabled(false);
+        }
 
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -190,7 +250,6 @@ public class AudioPlayActivity extends AppCompatActivity {
             bar.setHomeButtonEnabled(true);
         }
 //
-//
         Bundle extras = getIntent().getExtras();
         if (extras != null) {
             link = extras.getString("LINK");
@@ -198,60 +257,15 @@ public class AudioPlayActivity extends AppCompatActivity {
             Log.d("LINK",link);
         }
 
-        //exo
-        playerView = findViewById(R.id.player_view);
-        playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_ZOOM);
-        player = ExoPlayerFactory.newSimpleInstance(this); // 创建SimpleExoPlayer实例
-        playerView.setPlayer(player); // 将player关联到playerView
-
-        // 获取轨道选择器的实例
-        DefaultTrackSelector trackSelector = (DefaultTrackSelector) player.getTrackSelector();
-
-        player.addListener(new Player.EventListener() {
-            @Override
-            public void onPlayerStateChanged(boolean playWhenReady, int playbackState) {
-                if (playbackState == Player.STATE_READY && trackSelector != null) {
-                    // 获取轨道选择器的实例
-                    DefaultTrackSelector trackSelector = (DefaultTrackSelector) player.getTrackSelector();
-
-                    // 获取当前选择的视频轨道索引
-                    int videoRendererIndex = 0; // 假设这是视频轨道所在的渲染器索引
-                    MappingTrackSelector.MappedTrackInfo mappedTrackInfo = trackSelector.getCurrentMappedTrackInfo();
-                    if (mappedTrackInfo != null) {
-                        TrackGroupArray trackGroups = mappedTrackInfo.getTrackGroups(videoRendererIndex);
-                        if (trackGroups.length > 0) {
-                            Format videoFormat = trackGroups.get(0).getFormat(videoRendererIndex);
-
-                            // 获取视频的宽度和高度
-                            int videoWidth = videoFormat.width;
-                            int videoHeight = videoFormat.height;
-                            Log.d("width", String.valueOf(videoWidth));
-                            Log.d("height", String.valueOf(videoHeight));
-                            // 在此处使用视频的宽度和高度进行操作
-                            // 设置 PlayerView 的宽度和高度
-                            LinearLayout.LayoutParams layoutParams = (LinearLayout.LayoutParams) playerView.getLayoutParams();
-//                            layoutParams.width = videoWidth;
-                            layoutParams.height = videoHeight;
-                            playerView.setLayoutParams(layoutParams);
-                        }
-                    }
-                }
-            }
-        });
-
-// 开始加载媒体并准备播放器
-        player.prepare();
-
-        // comment
-        gson = new Gson();
-        user = findViewById(R.id.user);
-        editor = findViewById(R.id.reply_editor);
-        button = findViewById(R.id.button);
         // 回复事件
         button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String userStr = user.getText().toString();
+
+                // 隐藏输入法
+                InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+                imm.hideSoftInputFromWindow(editor.getWindowToken(), 0);
+                String userStr = preferences.getString("username", "");
                 String data = editor.getText().toString();
                 if (!userStr.isEmpty() && !data.isEmpty()) {
 //                    if (isReply && isChildReply) {
@@ -298,11 +312,11 @@ public class AudioPlayActivity extends AppCompatActivity {
         commentView.setErrorView(tv2);
         //获取callbackBuilder添加事件回调
         commentView.callbackBuilder()
-                .setOnPullRefreshCallback(new MyOnPullRefreshCallback())
-                .setOnCommentLoadMoreCallback(new MyOnCommentLoadMoreCallback())
-                .setOnReplyLoadMoreCallback(new MyOnReplyLoadMoreCallback())
-                .setOnItemClickCallback(new MyOnItemClickCallback())
-                .setOnScrollCallback(new MyOnScrollCallback())
+                .setOnPullRefreshCallback(new AudioPlayActivity.MyOnPullRefreshCallback())
+                .setOnCommentLoadMoreCallback(new AudioPlayActivity.MyOnCommentLoadMoreCallback())
+                .setOnReplyLoadMoreCallback(new AudioPlayActivity.MyOnReplyLoadMoreCallback())
+                .setOnItemClickCallback(new AudioPlayActivity.MyOnItemClickCallback())
+                .setOnScrollCallback(new AudioPlayActivity.MyOnScrollCallback())
                 //设置完成后必须调用CallbackBuilder的buildCallback()方法，否则设置的回调无效
                 .buildCallback();
         load(IP + "?uuid="+uuid, 1);
@@ -313,28 +327,13 @@ public class AudioPlayActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        link = "https://v.api.aa1.cn/api/api-video-gaoxiao/index.php?aa1=rf7y8w5yf79u8hwf4";
-        Uri videoUri = Uri.parse(link);
+        initWidget();
 
-        // 创建一个默认的Cache实例
-        SimpleCache cache = MySingleton.getCache(context);
-
-        // 使用DefaultDataSourceFactory创建数据源工厂，并使用CacheDataSourceFactory包装它以支持缓存
-        DataSource.Factory dataSourceFactory = new DefaultDataSourceFactory(this, "exoplayer-sample");
-        DataSource.Factory cacheDataSourceFactory = new CacheDataSourceFactory(cache, dataSourceFactory);
-
-        // 使用ProgressiveMediaSource.Factory创建媒体源，并设置缓存相关参数
-        MediaSource mediaSource = new ProgressiveMediaSource.Factory(cacheDataSourceFactory)
-                .createMediaSource(videoUri);
-
-        player.prepare(mediaSource);
-        player.setPlayWhenReady(true); // 自动开始播放视频
     }
     @Override
     protected void onPause() {
         super.onPause();
-        player.setPlayWhenReady(false); // 暂停播放视频
-        player.release(); // 释放player资源
+
     }
     private MediaSource buildMediaSource(Uri uri) {
         DataSource.Factory dataSourceFactory = new DefaultDataSourceFactory(this, "exoplayer-sample");
@@ -370,6 +369,181 @@ public class AudioPlayActivity extends AppCompatActivity {
     }
 
 
+
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+    }
+
+    @Override
+    public void onBackPressed() {
+        /*这是重点*/
+        moveTaskToBack(true);
+    }
+
+    private void initWidget() {
+        ExoPlayerManager.getDefault().init(this);
+        bindService();
+        timeBar.addListener(new TimeBar.OnScrubListener() {
+            @Override
+            public void onScrubStart(TimeBar timeBar, long position) {
+                tvStartTime.setText(Util.getStringForTime(ExoPlayerManager.getDefault().getFormatBuilder()
+                        , ExoPlayerManager.getDefault().getFormatter(), position));
+            }
+
+            @Override
+            public void onScrubMove(TimeBar timeBar, long position) {
+                ExoPlayerManager.getDefault().seekToTimeBarPosition(position);
+            }
+
+            @Override
+            public void onScrubStop(TimeBar timeBar, long position, boolean canceled) {
+
+            }
+        });
+
+
+    }
+
+
+    @OnClick({R.id.iv_music_previous, R.id.iv_music_next, R.id.iv_audio_switch, R.id.btn_show_floating})
+    void onBtnClick(View v) {
+        final int id = v.getId();
+        if (id == R.id.iv_music_next) {
+
+        } else if (id == R.id.iv_music_previous) {
+
+
+        } else if (id == R.id.iv_audio_switch) {
+            if (!ExoPlayerManager.getDefault().isPaused()) {
+                ivStop.setImageResource(R.mipmap.ic_knowledge_audio_suspended);
+                ExoPlayerManager.getDefault().pauseRadio();
+            } else {
+                ivStop.setImageResource(R.mipmap.ic_knowledge_audio_play);
+                ExoPlayerManager.getDefault().resumeRadio();
+            }
+        } else if (id == R.id.btn_show_floating) {
+            LogUtil.i();
+            if (mService != null) {
+                if (FloatWindowManager.getInstance().applyOrShowFloatWindow(this) && !ExoPlayerManager.getDefault().isStoped()) {
+                    mService.showWindow();
+                    // todo
+                } else if (!mService.isWindowDismiss()) {
+                    mService.dismissWindow();
+                }
+            }
+
+        }
+    }
+
+
+    private void bindService() {
+        LogUtil.i();
+        serviceIntent = new Intent(AudioPlayActivity.this, ExoPlayerService.class);
+        if (serviceConnection == null) {
+            serviceConnection = new ServiceConnection() {
+                @Override
+                public void onServiceConnected(ComponentName name, IBinder service) {
+                    mService = ((ExoPlayerService.MusicBinder) service).getService();
+                    mService.setOnProgressLis(AudioPlayActivity.this).initListener();
+                    new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            /*模仿网络请求*/
+                            LogUtil.d("发送请求");
+                            ExoPlayerManager.getDefault().startRadio(link);
+                        }
+                    }, 1000);
+                }
+
+                @Override
+                public void onServiceDisconnected(ComponentName name) {
+
+                }
+            };
+            bindService(serviceIntent, serviceConnection, BIND_AUTO_CREATE);
+            startService(serviceIntent);
+        }
+    }
+
+    private void unbindService() {
+        if (null != serviceConnection) {
+            unbindService(serviceConnection);
+            serviceConnection = null;
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        unbindService();
+        unbinder.unbind();
+        super.onDestroy();
+    }
+
+    @Override
+    public void onPositionChanged(long curPositionTime) {
+        if (timeBar != null)
+            timeBar.setPosition(curPositionTime);
+    }
+
+    @Override
+    public void onDurationChanged(long durationTime) {
+        if (timeBar != null)
+            timeBar.setDuration(durationTime);
+    }
+
+    @Override
+    public void onBufferedPositionChanged(long bufferedPosition) {
+        if (timeBar != null)
+            timeBar.setBufferedPosition(bufferedPosition);
+    }
+
+    @Override
+    public void onCurTimeStringChanged(String curTimeString) {
+        if (tvStartTime != null) {
+            tvStartTime.setText(curTimeString);
+        }
+
+    }
+
+    @Override
+    public void onDurationTimeStringChanged(String durationTimeString) {
+        if (tvEndTime != null) {
+            tvEndTime.setText(durationTimeString);
+        }
+
+    }
+
+    @Override
+    public void onPlayerStateChanged(boolean playWhenReady, int playbackState) {
+        LogUtil.i("onPlayerStateChanged");
+        if (playWhenReady) {
+            switch (playbackState) {
+                case Player.STATE_READY:
+                    LogUtil.d("----time5");
+                    ivStop.setImageResource(R.mipmap.ic_knowledge_audio_play);
+                    ExoPlayerManager.getDefault().setPaused(false);
+                    break;
+                case Player.STATE_ENDED:
+                    /*如果是节，播放下一首*/
+                    LogUtil.i("播放下一首");
+                    break;
+                default:
+                    ivStop.setImageResource(R.mipmap.ic_knowledge_audio_suspended);
+                    ExoPlayerManager.getDefault().setPaused(true);
+                    break;
+
+            }
+        } else {
+            ivStop.setImageResource(R.mipmap.ic_knowledge_audio_suspended);
+            ExoPlayerManager.getDefault().setPaused(true);
+        }
+    }
+
+
+
     // 回调类
 
     /**
@@ -385,6 +559,8 @@ public class AudioPlayActivity extends AppCompatActivity {
         @Override
         public void complete() {
             //加载完成后的操作
+            Toast.makeText(AudioPlayActivity.this, "刷新成功", Toast.LENGTH_LONG).show();
+
         }
 
         @Override
@@ -402,7 +578,7 @@ public class AudioPlayActivity extends AppCompatActivity {
         @Override
         public void loading(int currentPage, int willLoadPage, boolean isLoadedAllPages) {
             if (!isLoadedAllPages) {
-                load(IP + "/api?do=gc&currentPage=" + willLoadPage, 3);
+                load(IP + "?uuid="+uuid, 2);;
             }
         }
 
@@ -453,6 +629,7 @@ public class AudioPlayActivity extends AppCompatActivity {
             cp = position;
             isChildReply = false;
             fid = comment.getFid();
+            editor.setText("");
             editor.setHint("回复@" + comment.getPosterName() + ":");
         }
 
@@ -464,6 +641,7 @@ public class AudioPlayActivity extends AppCompatActivity {
             isChildReply = true;
             fid = reply.getKid();
             pid = reply.getId();
+            editor.setText("");
             editor.setHint("回复@" + reply.getReplierName() + ":");
         }
     }
@@ -472,11 +650,11 @@ public class AudioPlayActivity extends AppCompatActivity {
 
         @Override
         public void onScroll(AbsListView view, int firstVisibleItem, int visibleItemCount, int totalItemCount) {
-            isReply = false;
-            if (editor.getText().toString().length() > 0) {
-                editor.setText("");
-            }
-            editor.setHint("发表你的评论吧~");
+//            isReply = false;
+//            if (editor.getText().toString().length() > 0) {
+//                editor.setText("");
+//            }
+//            editor.setHint("发表你的评论吧~");
         }
 
         @Override
@@ -489,6 +667,7 @@ public class AudioPlayActivity extends AppCompatActivity {
 
         }
     }
+    
 }
 
 
