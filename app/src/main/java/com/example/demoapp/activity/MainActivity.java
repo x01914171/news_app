@@ -21,6 +21,7 @@ import android.widget.RadioGroup;
 import com.example.demoapp.R;
 import com.example.demoapp.config.URLs;
 import com.example.demoapp.fragment.AudioFragment;
+import com.example.demoapp.fragment.InformationFragment;
 import com.example.demoapp.fragment.NewsFragment;
 import com.example.demoapp.fragment.PersonFragment;
 import com.example.demoapp.fragment.VideoFragment;
@@ -35,6 +36,7 @@ public class MainActivity extends AppCompatActivity implements RadioGroup.OnChec
     private VideoFragment videoFragment;
     private AudioFragment audioFragment;
     private PersonFragment personFragment;
+    private InformationFragment informationFragment;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -88,6 +90,14 @@ public class MainActivity extends AppCompatActivity implements RadioGroup.OnChec
                     fTransaction.add(R.id.ly_content,personFragment);
                 }else{
                     fTransaction.show(personFragment);
+                }
+                break;
+            case R.id.maintab_5:
+                if(informationFragment == null){
+                    informationFragment = new InformationFragment();
+                    fTransaction.add(R.id.ly_content,informationFragment);
+                }else{
+                    fTransaction.show(informationFragment);
                 }
                 break;
         }
