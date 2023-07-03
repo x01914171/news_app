@@ -97,16 +97,19 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
     private String link;
     private String uuid;
     //comment
-    private CommentView commentView;
     private String data;
     private Gson gson;
-    private EditText editor;
-    private Button button;
     private boolean isReply = false;
     private boolean isChildReply = false;
     private int cp, rp;
     private long fid, pid;
 
+    @BindView(R.id.myCommentView)
+    CommentView commentView;
+    @BindView(R.id.reply_editor)
+    EditText editor;
+    @BindView(R.id.sendReply)
+    Button button;
     @BindView(R.id.iv_music_previous)
     ImageView ivPrevious;
     @BindView(R.id.iv_music_next)
@@ -224,14 +227,12 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
         initWindow();
         setContentView(R.layout.activity_audio_play);
         context = this;
-
+        ButterKnife.bind(this);// bindview
         unbinder = ButterKnife.bind(this);
         initWidget();
 
         // comment
         gson = new Gson();
-        editor = findViewById(R.id.reply_editor);
-        button = findViewById(R.id.sendReply);
         //用户信息
         //获取用户信息
         preferences = getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
@@ -295,7 +296,6 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
                 }
             }
         });
-        commentView = findViewById(R.id.myCommentView);//初始化控件
         commentView.setViewStyleConfigurator(new DefaultViewStyleConfigurator(this));
         ViewGroup.LayoutParams lp = new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         TextView tv1 = new TextView(this);

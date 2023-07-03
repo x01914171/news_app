@@ -43,6 +43,7 @@ public class settingInfoActivity extends AppCompatActivity {
                     editor.clear();
                     editor.commit();
                     Toast.makeText(mContext, "退出成功", Toast.LENGTH_SHORT).show();
+                    finish();
                 }else {
                     Toast.makeText(mContext, "退出失败", Toast.LENGTH_SHORT).show();
                 }

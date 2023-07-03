@@ -32,34 +32,36 @@ import org.json.JSONObject;
 import java.util.HashMap;
 import java.util.Map;
 
+import butterknife.BindView;
+import butterknife.ButterKnife;
+
 public class RegisterActivity extends AppCompatActivity {
 
     private Context mContext;
-    private EditText user_name;
-    private EditText user_password;
-    private EditText user_phoneNum;
-    private EditText user_email;
-    private Button btn_register;
-    private CheckBox checkBox;
+    @BindView(R.id.user_name_reg)
+    EditText user_name;
+    @BindView(R.id.user_password_reg)
+    EditText user_password;
+    @BindView(R.id.user_phoneNum_reg)
+    EditText user_phoneNum;
+    @BindView(R.id.user_email_reg)
+    EditText user_email;
+    @BindView(R.id.btn_reg)
+    Button btn_register;
+    @BindView(R.id.accept_reg)
+    CheckBox checkBox;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         setContentView(R.layout.activity_register);
-
+        ButterKnife.bind(this);// bindview
         //绑定当前activity
         mContext = RegisterActivity.this;
         // 绑定
-        user_name=findViewById(R.id.user_name_reg);
-        user_password=findViewById(R.id.user_password_reg);
-        user_phoneNum=findViewById(R.id.user_phoneNum_reg);
-        user_email = findViewById(R.id.user_email_reg);
-        btn_register = findViewById(R.id.btn_reg);
-        checkBox = findViewById(R.id.accept_reg);
 
         // 设置用户须知样式
         checkBox.setText(StringUtils.changeTextStyle("同意用户须知",2,6,Color.BLUE,Typeface.BOLD));
-
 
         checkBox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
@@ -100,7 +102,10 @@ public class RegisterActivity extends AppCompatActivity {
                     Toast.makeText(RegisterActivity.this, "请输入正确邮箱", Toast.LENGTH_SHORT).show();
                     return;
                 }
-
+                if (!btn_register.isEnabled()){
+                    Toast.makeText(RegisterActivity.this, "请阅读用户须知并同意", Toast.LENGTH_SHORT).show();
+                    return;
+                }
                 Map map=new HashMap();
                 // 输入参数
                 map.put("username", username);//Admin
