@@ -36,7 +36,7 @@
             android:text="搏穹库" />
         <RadioButton
             android:id="@+id/maintab_5"
-            style="@style/maintab_1"
+            style="@style/maintab_5"
             android:drawableTop="@drawable/maintab_1_selector"
             android:text="搏穹讯" />
 

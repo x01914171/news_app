@@ -42,7 +42,6 @@ public class InformationFragment extends Fragment {
     //切换的Fragment
     private List<Fragment> fragmentList;
 
-    public static final String INTENT_INT_INDEX = "intent_int_index";
 
     public InformationFragment() {
     }

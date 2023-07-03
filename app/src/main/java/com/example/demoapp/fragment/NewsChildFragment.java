@@ -133,17 +133,21 @@ public class NewsChildFragment extends Fragment {
                 String html = URLs.host+oneMultipleItemBean.getLocUrl();
                 Log.i("RVA", html);
 
-                Intent i;
-                if (index==0){
-                    i = new Intent(mContext, NewsDisplayActivity.class);
-                } else if (index==1) {
-                    i = new Intent(mContext, VideoDisplayActivity.class);
-                } else if(index==2) {
-                    i = new Intent(mContext, AudioPlayActivity.class);
-                }
-                else{
-                    i = new Intent(mContext, InformationDisplayActivity.class);
-                }
+                Intent i = new Intent();
+                switch (index){
+                    case 0:
+                        i = new Intent(mContext, NewsDisplayActivity.class);
+                        break;
+                    case 1:
+                        i = new Intent(mContext, VideoDisplayActivity.class);
+                        break;
+                    case 2:
+                        i = new Intent(mContext, AudioPlayActivity.class);
+                        break;
+                    case 3:
+                        i = new Intent(mContext, InformationDisplayActivity.class);
+                        break;
+                };
                 i.putExtra("LINK", html);
                 i.putExtra("NAME","v42d66de3-72cb-4d5f-8c5e-0cb9b5e4df11");
                 mContext.startActivity(i);
