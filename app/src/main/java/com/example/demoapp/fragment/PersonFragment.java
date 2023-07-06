@@ -39,7 +39,7 @@ public class PersonFragment extends Fragment {
     //登录按钮+用户头像
     private Button user_avatar;
 
-    private ImageButton setting,search;
+    private ImageButton setting;
     private LinearLayout info;
     private TextView user_name;
     // 信息传递
@@ -143,13 +143,6 @@ public class PersonFragment extends Fragment {
         }
 
         setting= (ImageButton) view.findViewById(R.id.setting);
-        search= (ImageButton) view.findViewById(R.id.search);
-        search.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-
-            }
-        });
         setting.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

@@ -43,8 +43,8 @@ public class MainActivity extends AppCompatActivity implements RadioGroup.OnChec
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         //加载Toolbar
-        Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
-        setSupportActionBar(toolbar);
+        // Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
+        // setSupportActionBar(toolbar);
         //加载页面
         fManager = getSupportFragmentManager();
         tabmain_bottomNav = (RadioGroup) findViewById(R.id.tabmain_bottomNav);
@@ -110,5 +110,6 @@ public class MainActivity extends AppCompatActivity implements RadioGroup.OnChec
         if(videoFragment != null)fragmentTransaction.hide(videoFragment);
         if(audioFragment != null)fragmentTransaction.hide(audioFragment);
         if(personFragment != null)fragmentTransaction.hide(personFragment);
+        if(informationFragment != null)fragmentTransaction.hide(informationFragment);
     }
 }

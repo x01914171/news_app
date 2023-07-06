@@ -3,13 +3,13 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <androidx.appcompat.widget.Toolbar
-        android:id="@+id/toolbar"
-        android:layout_width="match_parent"
-        android:layout_height="36dp"
-        android:minHeight="36dp"
-        android:background="?attr/colorPrimary"
-        />
+    <!--<androidx.appcompat.widget.Toolbar-->
+    <!--    android:id="@+id/toolbar"-->
+    <!--    android:layout_width="match_parent"-->
+    <!--    android:layout_height="36dp"-->
+    <!--    android:minHeight="36dp"-->
+    <!--    android:background="?attr/colorPrimary"-->
+    <!--    />-->
 
     <!--第一个fragment切换的页面-->
     <FrameLayout

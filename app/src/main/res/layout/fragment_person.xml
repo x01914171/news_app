@@ -7,67 +7,29 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical">
-<!--顶部工具栏-->
-        <LinearLayout
+        <!--顶部工具栏-->
+        <RelativeLayout
             android:layout_width="match_parent"
-            android:layout_height="40dp"
-            android:orientation="horizontal"
-            android:background="@color/app_bg_color"
+            android:layout_height="36dp"
+            android:background="@color/theme_color"
             android:paddingHorizontal="10dp"
-            android:gravity="center">
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="10"
-                android:gravity="right"
-                android:orientation="vertical"
-                >
-
-                <ImageButton
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="#00000000"
-                    android:src="@drawable/ic_collect_selector"
-                    />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="right"
-                android:orientation="vertical"
-                >
-
-                <ImageButton
-                    android:id="@+id/search"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="#00000000"
-                    android:src="@drawable/ic_collect_selector"
-                    />
-            </LinearLayout>
+            android:paddingVertical="5dp">
             <!--设置-->
             <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="right"
-                android:orientation="vertical"
-                >
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_alignParentEnd="true">
 
                 <ImageButton
                     android:id="@+id/setting"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_gravity="center"
                     android:background="#00000000"
-                    android:src="@drawable/ic_collect_selector"
-                    />
+                    android:src="@drawable/ic_setting" />
             </LinearLayout>
-
-        </LinearLayout>
-<!--    个人信息-->
+        </RelativeLayout>
+        <!--    个人信息-->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -111,7 +73,7 @@
                     android:textSize="14sp" />
             </LinearLayout>
         </LinearLayout>
-<!--收藏夹-->
+        <!--收藏夹-->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

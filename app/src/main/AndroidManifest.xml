@@ -26,7 +26,8 @@
             android:exported="false" />
         <activity
             android:name=".activity.settingInfoActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/AppTheme.Base"/>
         <activity
             android:name=".activity.AudioPlayActivity"
             android:exported="false" />
