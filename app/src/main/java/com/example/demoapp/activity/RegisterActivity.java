@@ -1,5 +1,6 @@
 package com.example.demoapp.activity;
 
+import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 
 import android.content.Context;
@@ -16,6 +17,8 @@ import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.Toast;
+
+import androidx.appcompat.widget.Toolbar;
 import androidx.core.content.ContextCompat;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
@@ -59,6 +62,14 @@ public class RegisterActivity extends AppCompatActivity {
         //绑定当前activity
         mContext = RegisterActivity.this;
         // 绑定
+        Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        ActionBar bar = getSupportActionBar();
+        if (bar != null) {
+            bar.setTitle("注册");
+            bar.setDisplayHomeAsUpEnabled(true);
+            bar.setHomeButtonEnabled(true);
+        }
 
         // 设置用户须知样式
         checkBox.setText(StringUtils.changeTextStyle("同意用户须知",2,6,Color.BLUE,Typeface.BOLD));

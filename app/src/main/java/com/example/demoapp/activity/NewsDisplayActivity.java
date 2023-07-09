@@ -5,18 +5,22 @@ import static com.example.demoapp.bean.util.HttpServer.IP;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.SearchView;
 import androidx.appcompat.widget.Toolbar;
 
 import android.annotation.TargetApi;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MenuItem;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -26,8 +30,10 @@ import android.webkit.WebViewClient;
 import android.widget.AbsListView;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.FrameLayout;
 
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
@@ -38,6 +44,7 @@ import com.example.demoapp.config.URLs;
 import com.example.demoapp.bean.util.HttpServer;
 import com.example.demoapp.bean.util.JSONParser;
 import com.example.demoapp.vollley.MySingleton;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.Gson;
 import com.jidcoo.android.widget.commentview.CommentView;
 import com.jidcoo.android.widget.commentview.callback.OnCommentLoadMoreCallback;
@@ -53,26 +60,40 @@ import org.json.JSONObject;
 import java.util.HashMap;
 import java.util.Map;
 
+import butterknife.BindView;
+import butterknife.ButterKnife;
+import butterknife.Unbinder;
+
 public class NewsDisplayActivity extends AppCompatActivity {
 //    private SystemBarTintManager tintManager;
     private Context context;
-    private WebView webView;
+    @BindView(R.id.myWebview)
+    WebView webView;
     private TextView authorAndTime;
     private String link;
     private String uuid;
 
     //comment
-    private CommentView commentView;
+    @BindView(R.id.myCommentView)
+    CommentView commentView;
     private String data;
     private Gson gson;
-    private EditText editor;
-    private Button button;
+    @BindView(R.id.reply_editor)
+    EditText editor;
+    @BindView(R.id.sendReply)
+    Button button;
+    @BindView(R.id.searchview)
+    SearchView searchview;
+    @BindView(R.id.search_view)
+    View search_view;
+
     private boolean isReply = false;
     private boolean isChildReply = false;
     private int cp, rp;
     private long fid, pid;
     private SharedPreferences preferences;
     private DefaultCommentModel.Comment.Reply reply;
+
 
     /**
      * 数据处理
@@ -164,10 +185,6 @@ public class NewsDisplayActivity extends AppCompatActivity {
         initWindow();
         setContentView(R.layout.activity_news_display);
         context = this;
-        // comment
-        gson = new Gson();
-        editor = findViewById(R.id.reply_editor);
-        button = findViewById(R.id.sendReply);
         //获取用户信息
         preferences = getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
         if(preferences.contains("username")){
@@ -175,6 +192,24 @@ public class NewsDisplayActivity extends AppCompatActivity {
         }else {
             button.setEnabled(false);
         }
+
+        //设置SearchView自动缩小为图标
+        searchview.setIconifiedByDefault(false);//设为true则搜索栏 缩小成俄日一个图标点击展开
+        //设置该SearchView显示搜索按钮
+        searchview.setSubmitButtonEnabled(true);
+        //设置默认提示文字
+        searchview.setQueryHint("输入您想查找的内容");
+
+
+        search_view.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Log.d("TAG", "点击事件发生了");
+                Intent intent = new Intent(NewsDisplayActivity.this, SearchDisplayActivity.class);
+//                intent.putExtra("query", query);
+                startActivity(intent);
+            }
+        });
 
 
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
@@ -186,7 +221,6 @@ public class NewsDisplayActivity extends AppCompatActivity {
             bar.setHomeButtonEnabled(true);
         }
 
-        webView = (WebView) findViewById(R.id.myWebview);
         Bundle extras = getIntent().getExtras();
         if (extras != null) {
             link = extras.getString("LINK");
@@ -244,7 +278,6 @@ public class NewsDisplayActivity extends AppCompatActivity {
                 }
             }
         });
-        commentView = findViewById(R.id.myCommentView);//初始化控件
         commentView.setViewStyleConfigurator(new DefaultViewStyleConfigurator(this));
         ViewGroup.LayoutParams lp = new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         TextView tv1 = new TextView(this);
