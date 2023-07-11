@@ -22,6 +22,6 @@ public class VideoProvider extends BaseItemProvider<MultipleItemBean> {
     @Override
     public void convert(@NotNull BaseViewHolder baseViewHolder, MultipleItemBean multipleItemBean) {
         baseViewHolder.setText(R.id.title, multipleItemBean.getTitle());
-        baseViewHolder.setText(R.id.desc, multipleItemBean.getIntroduction());
+        baseViewHolder.setText(R.id.desc, multipleItemBean.getSubtitle());
     }
 }

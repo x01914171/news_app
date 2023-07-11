@@ -145,9 +145,9 @@ public class NewsChildFragment extends Fragment {
             public void onItemClick(@NonNull BaseQuickAdapter<?, ?> adapter, @NonNull View view, int position) {
                 Log.d("RVA", "TextViewHolderListener :" );
                 MultipleItemBean oneMultipleItemBean = dataList.get(position);
-                String html = URLs.host+oneMultipleItemBean.getLocUrl();
+                String html = URLs.host+oneMultipleItemBean.getLink();
+                String name = oneMultipleItemBean.getId();
                 Log.i("RVA", html);
-
                 Intent i = new Intent();
                 switch (index){
                     case 0:
@@ -164,7 +164,7 @@ public class NewsChildFragment extends Fragment {
                         break;
                 };
                 i.putExtra("LINK", html);
-                i.putExtra("NAME","v42d66de3-72cb-4d5f-8c5e-0cb9b5e4df11");
+                i.putExtra("NAME",name);
                 mContext.startActivity(i);
             }
         });
@@ -223,42 +223,105 @@ public class NewsChildFragment extends Fragment {
      * @return
      */
     private List<MultipleItemBean> initListData() {
-        String token = preferences.getString("token","");
         List<MultipleItemBean> data = new ArrayList<>();
+        if (!preferences.contains("token")) return data;
+        String token = preferences.getString("token","");
         HashMap map = new HashMap();
         map.put("page","0");
         map.put("pageSize","10");
-        MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(
-                RequestSingletonFactory.getInstance().getPOSTStringRequestWithToken(mContext, url, map, token,
-                        response -> {
-                            try {
-                                JSONObject jsonObject = new JSONObject(response.toString());
-                                int code = jsonObject.getInt("code");
-                                if (code == 200) {
-                                    // 从JSONObject中获取"data"字段对应的JSONArray
-                                    JSONArray dataArray = jsonObject.getJSONArray("data");
-                                    // 遍历JSONArray并解析每个对象
-                                    for (int i = 0; i < dataArray.length(); i++) {
-                                        JSONObject dataObject = dataArray.getJSONObject(i);
-                                        MultipleItemBean multipleItemBean = new MultipleItemBean();
-                                        multipleItemBean.setId(dataObject.getInt("id"));
-                                        multipleItemBean.setTitle(dataObject.getString("title"));
-                                        multipleItemBean.setIntroduction(dataObject.getString("introduction"));
-                                        multipleItemBean.setLocUrl(dataObject.getString("locUrl"));
-                                        multipleItemBean.setType(MultipleItemBean.TYPE_ARTICLE);
-                                        data.add(multipleItemBean);
-                                        Log.d("data", multipleItemBean.toString());
-                                    }
-                                    //初始化RecycleView
-                                    initRecycleView();
-                                    //初始化Banner
-                                    initBanner();
-                                    refreshData(data, data);
+        MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(url, new JSONObject(map),
+                new Response.Listener() {
+                    @Override
+                    public void onResponse(Object response) {
+                        try {
+                            JSONObject jsonObject = new JSONObject(response.toString());
+                            int code = jsonObject.getInt("code");
+                            if (code == 200) {
+                                JSONObject jdata = jsonObject.getJSONObject("data");
+                                int total = jdata.getInt("total");
+                                int currentPage = jdata.getInt("currentPage");
+                                int currentPageSize = jdata.getInt("currentPageSize");
+                                // 从JSONObject中获取"data"字段对应的JSONArray
+                                JSONArray dataArray = jdata.getJSONArray("records");
+                                // 遍历JSONArray并解析每个对象
+                                for (int i = 0; i < dataArray.length(); i++) {
+                                    JSONObject dataObject = dataArray.getJSONObject(i);
+                                    MultipleItemBean multipleItemBean = new MultipleItemBean();
+                                    multipleItemBean.setId(dataObject.getString("artId"));
+                                    multipleItemBean.setTitle(dataObject.getString("artTitle"));
+                                    multipleItemBean.setSubtitle(dataObject.getString("artSubtitle"));
+                                    multipleItemBean.setProgram(dataObject.getString("artProgram"));
+                                    multipleItemBean.setSource(dataObject.getBoolean("artSource"));
+                                    multipleItemBean.setEnabled(dataObject.getBoolean("artEnabled"));
+                                    multipleItemBean.setLink(dataObject.getString("artLink"));
+                                    multipleItemBean.setSupdl(dataObject.getBoolean("artSupdl"));
+                                    multipleItemBean.setCreateTime(dataObject.getString("createTime"));
+                                    multipleItemBean.setChangeTime(dataObject.getString("changeTime"));
+                                    multipleItemBean.setType(MultipleItemBean.TYPE_ARTICLE);
+                                    data.add(multipleItemBean);
+                                    Log.d("data", multipleItemBean.toString());
                                 }
-                            } catch (Exception e) {
-                                Log.e("加载列表错误", e.getMessage());
+                                //初始化RecycleView
+                                initRecycleView();
+                                //初始化Banner
+                                initBanner();
+                                refreshData(data, data);
                             }
-                        }));
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                    }
+                }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError error) {
+                Toast.makeText(mContext, "网络出错", Toast.LENGTH_SHORT).show();
+            }
+        }){
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("token", token);
+                return headers;
+            }
+        });
+//
+//        MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(
+//                RequestSingletonFactory.getInstance().getPOSTStringRequest(mContext, url, map, token,
+//                        response -> {
+//                            try {
+//                                JSONObject jsonObject = new JSONObject(response.toString());
+//                                int code = jsonObject.getInt("code");
+//                                if (code == 200) {
+//                                    // 从JSONObject中获取"data"字段对应的JSONArray
+//                                    JSONArray dataArray = jsonObject.getJSONArray("data");
+//                                    // 遍历JSONArray并解析每个对象
+//                                    for (int i = 0; i < dataArray.length(); i++) {
+//                                        JSONObject dataObject = dataArray.getJSONObject(i);
+//                                        MultipleItemBean multipleItemBean = new MultipleItemBean();
+//                                        multipleItemBean.setId(dataObject.getInt("id"));
+//                                        multipleItemBean.setTitle(dataObject.getString("title"));
+//                                        multipleItemBean.setIntroduction(dataObject.getString("introduction"));
+//                                        multipleItemBean.setLocUrl(dataObject.getString("locUrl"));
+//                                        multipleItemBean.setType(MultipleItemBean.TYPE_ARTICLE);
+//                                        data.add(multipleItemBean);
+//                                        Log.d("data", multipleItemBean.toString());
+//                                    }
+//                                    //初始化RecycleView
+//                                    initRecycleView();
+//                                    //初始化Banner
+//                                    initBanner();
+//                                    refreshData(data, data);
+//                                }
+//                            } catch (Exception e) {
+//                                e.printStackTrace();
+//                            }
+//                        }, new Response.ErrorListener() {
+//                            @Override
+//                            public void onErrorResponse(VolleyError error) {
+//
+//                                Log.i("加载列表错误",error.toString());
+//                            }
+//                        }));
         return data;
     }
 }

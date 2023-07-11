@@ -23,7 +23,7 @@ import java.util.Map;
 public class RequestSingletonFactory {
     private volatile static RequestSingletonFactory requestFactory;
     private static final HashMap<String, String> defaultPairs_baishuku;
-    private static final HashMap<String, String> defaultPairs_baishuku_mobile;
+    public static final HashMap<String, String> defaultPairs_baishuku_mobile;
 
     protected static final String TYPE_UTF8_CHARSET = "charset=UTF-8";
 
@@ -37,10 +37,6 @@ public class RequestSingletonFactory {
         defaultPairs_baishuku.put("Upgrade-Insecure-Requests", "1");
 
         defaultPairs_baishuku_mobile = new HashMap<>();
-//        defaultPairs_baishuku_mobile.put("Host", "m.baishuku.com");
-//        defaultPairs_baishuku_mobile.put("Referer", "http://m.baishuku.com/modules/article/waps.php");
-        defaultPairs_baishuku_mobile.put("Cookie", "");
-        defaultPairs_baishuku_mobile.put("Accept-Encoding", "");
     }
 
 
@@ -91,11 +87,12 @@ public class RequestSingletonFactory {
         };
     }
 
-    public StringRequest getPOSTStringRequest(Context context, String url, final Map<String, String> paramsMap, Response.Listener responseListener) {
-        return new StringRequest(Request.Method.POST, url, responseListener, new DefaultErrorListener(context)) {
+    public StringRequest getPOSTStringRequest(Context context, String url, final Map<String, String> params, String token,
+                                              Response.Listener responseListener,Response.ErrorListener errorListener) {
+        return new StringRequest(Request.Method.POST, url, responseListener, errorListener) {
             @Override
             protected Map<String, String> getParams() throws AuthFailureError {
-                return paramsMap;
+                return params;
             }
             @Override
             protected Response<String> parseNetworkResponse(NetworkResponse response) {
@@ -106,40 +103,11 @@ public class RequestSingletonFactory {
             // Volley请求类提供了一个 getHeaders（）的方法，重载这个方法可以自定义HTTP 的头信息。（也可不实现）
             @Override
             public Map<String, String> getHeaders() throws AuthFailureError{
-                return defaultPairs_baishuku_mobile;
+                Map<String, String> headers = new HashMap<>();
+                headers.put("token", token);
+                return headers;
             }
 
-//            @Override
-//            protected String getParamsEncoding() {
-//                return "GBK";
-//            }
-        };
-    }
-    public StringRequest getPOSTStringRequestWithToken(Context context, String url, final Map<String, String> paramsMap,String token,
-                                                       Response.Listener responseListener) {
-        return new StringRequest(Request.Method.POST, url, responseListener, new DefaultErrorListener(context)) {
-            @Override
-            protected Map<String, String> getParams() throws AuthFailureError {
-                return paramsMap;
-            }
-            @Override
-            protected Response<String> parseNetworkResponse(NetworkResponse response) {
-                String str = null;
-                addEncodeing2Request(response);
-                return super.parseNetworkResponse(response);
-            }
-            // Volley请求类提供了一个 getHeaders（）的方法，重载这个方法可以自定义HTTP 的头信息。（也可不实现）
-            @Override
-            public Map<String, String> getHeaders() throws AuthFailureError{
-                HashMap map = defaultPairs_baishuku_mobile;
-                map.put("token",token);
-                return map;
-            }
-
-//            @Override
-//            protected String getParamsEncoding() {
-//                return "GBK";
-//            }
         };
     }
 

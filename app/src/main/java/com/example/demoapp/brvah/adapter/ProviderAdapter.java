@@ -33,6 +33,8 @@ public class ProviderAdapter extends BaseProviderMultiAdapter<MultipleItemBean> 
     //适配器
     private BaseItemProvider<MultipleItemBean> articleProvider;
     private BaseItemProvider<MultipleItemBean> videoProvider;
+    private BaseItemProvider<MultipleItemBean> informationProvider;
+    private BaseItemProvider<MultipleItemBean> audioProvider;
 
     public ProviderAdapter(Context context,@Nullable List<MultipleItemBean> data) {
         super(data);
@@ -40,6 +42,7 @@ public class ProviderAdapter extends BaseProviderMultiAdapter<MultipleItemBean> 
         videoProvider = new VideoProvider();
         addItemProvider(articleProvider);
         addItemProvider(videoProvider);
+
         mContext = context;
 
     }
