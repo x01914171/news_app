@@ -115,6 +115,33 @@ public class RequestSingletonFactory {
 //            }
         };
     }
+    public StringRequest getPOSTStringRequestWithToken(Context context, String url, final Map<String, String> paramsMap,String token,
+                                                       Response.Listener responseListener) {
+        return new StringRequest(Request.Method.POST, url, responseListener, new DefaultErrorListener(context)) {
+            @Override
+            protected Map<String, String> getParams() throws AuthFailureError {
+                return paramsMap;
+            }
+            @Override
+            protected Response<String> parseNetworkResponse(NetworkResponse response) {
+                String str = null;
+                addEncodeing2Request(response);
+                return super.parseNetworkResponse(response);
+            }
+            // Volley请求类提供了一个 getHeaders（）的方法，重载这个方法可以自定义HTTP 的头信息。（也可不实现）
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError{
+                HashMap map = defaultPairs_baishuku_mobile;
+                map.put("token",token);
+                return map;
+            }
+
+//            @Override
+//            protected String getParamsEncoding() {
+//                return "GBK";
+//            }
+        };
+    }
 
     public static final String CONTENT_TYPE = "Content-Type";
 

@@ -22,10 +22,13 @@ import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.example.demoapp.R;
 import com.example.demoapp.bean.Res;
+import com.example.demoapp.bean.User;
 import com.example.demoapp.config.URLs;
 import com.example.demoapp.bean.util.JSONParser;
 import com.example.demoapp.vollley.MySingleton;
+import com.google.gson.Gson;
 
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.HashMap;
@@ -78,7 +81,7 @@ public class LoginActivity extends AppCompatActivity {
                 }
                 Map map=new HashMap();
                 // 输入参数
-                map.put("username", username);//Admin
+                map.put("userName", username);//Admin
                 map.put("password", password);//123
                 MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.Login, new JSONObject(map),
                         new Response.Listener() {
@@ -88,12 +91,14 @@ public class LoginActivity extends AppCompatActivity {
                                 if (res.isSuccess()){
                                     Log.d("login_response",res.toString());
                                     Toast.makeText(mContext, "登录成功", Toast.LENGTH_SHORT).show();
-                                    // 跳转回去，用户数据回显
                                     // 保存用户信息
+                                    User user = JSONParser.parseUserJson(res.getData().toString());
                                     SharedPreferences preferences = getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
                                     SharedPreferences.Editor editor = preferences.edit();
                                     editor.putString("username", username);
                                     editor.putString("password", password);
+                                    editor.putString("user",new Gson().toJson(user));
+                                    editor.putString("token",user.getToken());
                                     editor.apply();
                                     finish();
                                 }else{
@@ -140,11 +145,12 @@ public class LoginActivity extends AppCompatActivity {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         // reg销毁时候传回数据
         super.onActivityResult(requestCode, resultCode, data);
-
-        String username = data.getStringExtra("username");
-        String password = data.getStringExtra("password");
-        user_name.setText(username);
-        user_password.setText(password);
+        if (data.getStringExtra("username")!=null){
+            String username = data.getStringExtra("username");
+            String password = data.getStringExtra("password");
+            user_name.setText(username);
+            user_password.setText(password);
+        }
 
     }
 }

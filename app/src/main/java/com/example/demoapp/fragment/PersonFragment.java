@@ -20,6 +20,9 @@ import com.example.demoapp.activity.LoginActivity;
 import com.example.demoapp.activity.PersonInfoActivity;
 import com.example.demoapp.activity.settingInfoActivity;
 
+import butterknife.BindView;
+import de.hdodenhof.circleimageview.CircleImageView;
+
 /**
  * A simple {@link Fragment} subclass.
  * Use the {@link PersonFragment#newInstance} factory method to
@@ -37,7 +40,8 @@ public class PersonFragment extends Fragment {
     private String mParam2;
 
     //登录按钮+用户头像
-    private Button user_avatar;
+
+    private CircleImageView user_avatar;
 
     private ImageButton setting;
     private LinearLayout info;
@@ -89,7 +93,7 @@ public class PersonFragment extends Fragment {
         view = inflater.inflate(R.layout.fragment_person,container,false);
         //--------------------初始化视图--------------------//
         //登录按钮+用户头像
-        user_avatar = (Button) view.findViewById(R.id.user_avatar);
+        user_avatar = view.findViewById(R.id.user_avatar);
         info = view.findViewById(R.id.info);
         // 刷新用户信息
         user_name=view.findViewById(R.id.user_name);
@@ -101,10 +105,9 @@ public class PersonFragment extends Fragment {
     private void changeLoginInfo(){
         preferences = getContext().getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
         if(preferences.contains("username")){
-
+            user_avatar.setImageResource(R.drawable.avatar);
             user_name.setText(preferences.getString("username", ""));
-            Log.d("用户信息",preferences.getString("username", ""));
-            user_avatar.setText("");
+            Log.d("用户username",preferences.getString("username", ""));
             info.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
@@ -121,7 +124,7 @@ public class PersonFragment extends Fragment {
                 }
             });
         }else {
-            user_avatar.setText("登录");
+            user_avatar.setImageResource(R.drawable.circle_btn_press);
             //设置点击事件
             user_avatar.setOnClickListener(new View.OnClickListener() {
                 @Override

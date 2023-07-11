@@ -117,7 +117,7 @@ public class AudioFragment extends Fragment {
     private void initFragment() {
         fragmentList = new ArrayList<>();
         for (String s : URLs.tabName) {
-            fragmentList.add(new NewsChildFragment(URLs.VieoList,s,2));
+            fragmentList.add(new NewsChildFragment(URLs.music_list,s,2));
         }
     }
 

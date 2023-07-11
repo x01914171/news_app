@@ -116,7 +116,7 @@ public class VideoFragment extends Fragment {
     private void initFragment() {
         fragmentList = new ArrayList<>();
         for (String s : URLs.tabName) {
-            fragmentList.add(new NewsChildFragment(URLs.VieoList,s,1));
+            fragmentList.add(new NewsChildFragment(URLs.video_list,s,1));
         }
     }
 

@@ -3,8 +3,7 @@ package com.example.demoapp.bean;
 public class Res {
     private int code;
     private String message;
-    private String type;
-    private boolean success;
+
     private Object data;
 
     public int getCode() {
@@ -23,21 +22,11 @@ public class Res {
         this.message = message;
     }
 
-    public String getType() {
-        return type;
-    }
-
-    public void setType(String type) {
-        this.type = type;
-    }
 
     public boolean isSuccess() {
-        return success;
+        return code==200;
     }
 
-    public void setSuccess(boolean success) {
-        this.success = success;
-    }
 
     public Object getData() {
         return data;
@@ -52,8 +41,6 @@ public class Res {
         return "Res{" +
                 "code=" + code +
                 ", message='" + message + '\'' +
-                ", type='" + type + '\'' +
-                ", success=" + success +
                 ", data=" + data +
                 '}';
     }

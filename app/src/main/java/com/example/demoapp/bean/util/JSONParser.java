@@ -2,6 +2,8 @@ package com.example.demoapp.bean.util;
 
 
 import com.example.demoapp.bean.Res;
+import com.example.demoapp.bean.User;
+import com.google.gson.Gson;
 import com.jidcoo.android.widget.commentview.defaults.DefaultCommentModel;
 
 import org.json.JSONArray;
@@ -17,17 +19,27 @@ public class JSONParser {
             JSONObject jsonObject = new JSONObject(json);
             Res res = new Res();
             res.setCode(jsonObject.getInt("code"));
-            res.setMessage(jsonObject.getString("message"));
-            res.setType(jsonObject.getString("type"));
-            res.setSuccess(jsonObject.getBoolean("success"));
-            res.setData(null);
+            res.setMessage(jsonObject.getString("msg"));
+            res.setData(jsonObject.get("data"));
             return res;
         } catch (Exception e) {
             e.printStackTrace();
         }
         return null;
     }
-
+    public static User parseUserJson(String json) {
+        try{
+            JSONObject jsonObject = new JSONObject(json);
+            JSONObject usr = new JSONObject(jsonObject.getString("user"));
+            final Gson gson = new Gson();
+            User user = gson.fromJson(usr.toString(), User.class);
+            user.setToken(jsonObject.getString("token"));
+            return user;
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
     public static DefaultCommentModel getConmment(String json){
         DefaultCommentModel DefaultCommentModel = new DefaultCommentModel();
         try {

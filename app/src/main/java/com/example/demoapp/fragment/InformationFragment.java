@@ -117,7 +117,7 @@ public class InformationFragment extends Fragment {
     private void initFragment() {
         fragmentList = new ArrayList<>();
         for (String s : URLs.tabName) {
-            fragmentList.add(new NewsChildFragment(URLs.ArticleList,s,3));
+            fragmentList.add(new NewsChildFragment(URLs.information_list,s,3));
         }
     }
 

@@ -49,6 +49,8 @@ public class RegisterActivity extends AppCompatActivity {
     EditText user_phoneNum;
     @BindView(R.id.user_email_reg)
     EditText user_email;
+    @BindView(R.id.user_nickname_reg)
+    EditText user_nickName;
     @BindView(R.id.btn_reg)
     Button btn_register;
     @BindView(R.id.accept_reg)
@@ -95,17 +97,18 @@ public class RegisterActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
 
-                String username = user_name.getText().toString().trim();
+                String userName = user_name.getText().toString().trim();
                 String password = user_password.getText().toString().trim();
-                String phone = user_phoneNum.getText().toString().trim();
+                String phonenumber = user_phoneNum.getText().toString().trim();
                 String email = user_email.getText().toString().trim();
+                String nickName = user_nickName.getText().toString().trim();
                 // 检查用户名和密码是否为空
-                if (TextUtils.isEmpty(username) || TextUtils.isEmpty(password) || TextUtils.isEmpty(phone) || TextUtils.isEmpty(email)) {
+                if (TextUtils.isEmpty(nickName) ||TextUtils.isEmpty(userName) || TextUtils.isEmpty(password) || TextUtils.isEmpty(phonenumber) || TextUtils.isEmpty(email)) {
                     Toast.makeText(RegisterActivity.this, "所有选项不能为空", Toast.LENGTH_SHORT).show();
                     return;
                 }
                 //检查输入项
-                if(!StringUtils.isChinaPhoneLegal(phone)) {
+                if(!StringUtils.isChinaPhoneLegal(phonenumber)) {
                     Toast.makeText(RegisterActivity.this, "请输入正确手机号码", Toast.LENGTH_SHORT).show();
                     return;
                 }
@@ -119,10 +122,11 @@ public class RegisterActivity extends AppCompatActivity {
                 }
                 Map map=new HashMap();
                 // 输入参数
-                map.put("username", username);//Admin
+                map.put("userName", userName);//Admin
                 map.put("password", password);//123
-                map.put("phoneNum", phone);//Admin
+                map.put("phonenumber", phonenumber);//Admin
                 map.put("email", email);//123
+                map.put("nickName", nickName);//123
                 MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.Register, new JSONObject(map),
                         new Response.Listener() {
                             @Override
@@ -134,9 +138,10 @@ public class RegisterActivity extends AppCompatActivity {
                                     // 跳转回去，用户数据回显
                                     //设置返回的数据
                                     Intent intent = new Intent();
-                                    intent.putExtra("username", username);//Admin
+                                    intent.putExtra("username", userName);//Admin
                                     intent.putExtra("password", password);//123
-                                    intent.putExtra("phoneNum", phone);//Admin
+                                    intent.putExtra("phoneNum", phonenumber);//Admin
+                                    intent.putExtra("nickName", nickName);//Admin
                                     intent.putExtra("email", email);//123
                                     setResult(3, intent);
                                     //关闭当前activity

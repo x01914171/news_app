@@ -41,7 +41,7 @@ public class settingInfoActivity extends AppCompatActivity {
                 if(preferences.contains("username")){
                     SharedPreferences.Editor editor = preferences.edit();
                     editor.clear();
-                    editor.commit();
+                    editor.apply();
                     Toast.makeText(mContext, "退出成功", Toast.LENGTH_SHORT).show();
                     finish();
                 }else {

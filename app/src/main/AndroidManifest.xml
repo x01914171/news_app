@@ -45,7 +45,8 @@
         <activity
             android:name=".activity.NewsDisplayActivity"
             android:exported="false"
-            android:theme="@style/AppTheme.Base" />
+            android:theme="@style/AppTheme.Base"
+            />
         <activity
             android:name=".activity.RegisterActivity"
             android:exported="false"

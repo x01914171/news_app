@@ -10,16 +10,44 @@ public class URLs {
 
     public static String tabName[] = {"头条", "科技", "体育", "安徽", "财经", "足球", "娱乐", "电影", "汽车", "博客", "社会", "旅游"};
 
-    public static final String host = "http://8.130.117.66:8888/";
-    // 用户登录
-    public static final String Login = host+"admin/login/status";
-    //用户注册
-    public static final String Register = host+"user/add";
+    public static final String host = "http://120.27.232.26:9527";
 
-    // 视频列表
-    public static final String VieoList = host+"videos";
-    // 文章列表
-    public static final String ArticleList = host+"articles";
+    // 用户登录
+    public static final String Login = host+"/user/login";
+    //用户注册
+    public static final String Register = host+"/user/register";
+    // 用户注销
+    public static final String Logout = host+"/user/logout";
+
+
+    // 下载文件
+    public static final String Download = host+"/file/download";
+    // 上传文件
+    public static final String Upload = host+"/file/upload";
+
+
+    // 文章详情
+    public static final String article_getArticleById = host+"/article/getArticleById";
+    //文章分页列表
+    public static final String article_list = host+"/article/list";
+
+    //视频详情
+    public static final String video_getVideoById = host+"/video/getVideoById";
+    //视频分页列表
+    public static final String video_list = host+"/video/list";
+
+    //资讯详情
+    public static final String information_getInformationById = host+"/information/getInformationById";
+    //资讯分页列表
+    public static final String information_list = host+"/information/list";
+
+    //音频
+    public static final String music_getMusicById = host+"/music/getMusicById";
+    //分页列表
+    public static final String music_list =host+"/music/list";
+
+
+
 
     // 评论内容
     public static String getCommentsByUuid = "comment/getCommentsByUuid";

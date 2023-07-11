@@ -4,6 +4,7 @@ import static android.content.ContentValues.TAG;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -20,6 +21,10 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.android.volley.AuthFailureError;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonObjectRequest;
 import com.chad.library.adapter.base.BaseProviderMultiAdapter;
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.listener.GridSpanSizeLookup;
@@ -29,6 +34,8 @@ import com.example.demoapp.activity.AudioPlayActivity;
 import com.example.demoapp.activity.InformationDisplayActivity;
 import com.example.demoapp.activity.NewsDisplayActivity;
 import com.example.demoapp.activity.VideoDisplayActivity;
+import com.example.demoapp.bean.Res;
+import com.example.demoapp.bean.util.JSONParser;
 import com.example.demoapp.brvah.adapter.MyBannerAdapter;
 import com.example.demoapp.brvah.adapter.ProviderAdapter;
 import com.example.demoapp.brvah.bean.MultipleItemBean;
@@ -46,10 +53,11 @@ import org.json.JSONObject;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class NewsChildFragment extends Fragment {
-
     private String title;
 
     //refresh刷新
@@ -69,11 +77,15 @@ public class NewsChildFragment extends Fragment {
     private MyBannerAdapter myBannerAdapter;
     //mContext
     private Context mContext;
+
     //  主界面四选项下标
     private int index;
     private String url;
+
+    private SharedPreferences preferences;
     public NewsChildFragment() {
     }
+
     public NewsChildFragment(String url,String title,int index) {
         this.title = title;
         this.url = url;
@@ -89,6 +101,7 @@ public class NewsChildFragment extends Fragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         mContext = getContext();
+        preferences = getContext().getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
     }
 
     @Override
@@ -124,7 +137,9 @@ public class NewsChildFragment extends Fragment {
                 return dataList.get(position).getSpanSize();
             }
         });
-        //条目点击事件
+
+
+        //条目点击事件，查看具体信息
         providerAdapter.setOnItemClickListener(new OnItemClickListener() {
             @Override
             public void onItemClick(@NonNull BaseQuickAdapter<?, ?> adapter, @NonNull View view, int position) {
@@ -208,9 +223,13 @@ public class NewsChildFragment extends Fragment {
      * @return
      */
     private List<MultipleItemBean> initListData() {
+        String token = preferences.getString("token","");
         List<MultipleItemBean> data = new ArrayList<>();
+        HashMap map = new HashMap();
+        map.put("page","0");
+        map.put("pageSize","10");
         MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(
-                RequestSingletonFactory.getInstance().getGETStringRequest(mContext, url,
+                RequestSingletonFactory.getInstance().getPOSTStringRequestWithToken(mContext, url, map, token,
                         response -> {
                             try {
                                 JSONObject jsonObject = new JSONObject(response.toString());
@@ -237,7 +256,7 @@ public class NewsChildFragment extends Fragment {
                                     refreshData(data, data);
                                 }
                             } catch (Exception e) {
-                                e.printStackTrace();
+                                Log.e("加载列表错误", e.getMessage());
                             }
                         }));
         return data;
