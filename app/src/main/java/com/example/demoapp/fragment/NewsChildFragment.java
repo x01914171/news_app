@@ -58,7 +58,7 @@ import java.util.List;
 import java.util.Map;
 
 public class NewsChildFragment extends Fragment {
-    private String title;
+    private String tabType;
 
     //refresh刷新
     private SwipeRefreshLayout refresh_layout;
@@ -88,8 +88,8 @@ public class NewsChildFragment extends Fragment {
     public NewsChildFragment() {
     }
 
-    public NewsChildFragment(String url,String title,int index) {
-        this.title = title;
+    public NewsChildFragment(String url,String tabType,int index) {
+        this.tabType = tabType;
         this.url = url;
         this.index = index;
     }
@@ -232,6 +232,7 @@ public class NewsChildFragment extends Fragment {
         HashMap map = new HashMap();
         map.put("page","0");
         map.put("pageSize","10");
+        map.put("artProgram",this.tabType);
         MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(url, new JSONObject(map),
                 new Response.Listener() {
                     @Override
