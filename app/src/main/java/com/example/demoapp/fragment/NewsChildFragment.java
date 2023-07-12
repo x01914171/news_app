@@ -83,6 +83,8 @@ public class NewsChildFragment extends Fragment {
     private String url;
 
     private SharedPreferences preferences;
+
+    private String[] headers;
     public NewsChildFragment() {
     }
 
@@ -102,6 +104,7 @@ public class NewsChildFragment extends Fragment {
         super.onCreate(savedInstanceState);
         mContext = getContext();
         preferences = getContext().getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
+        headers =new String[] {"art","video","music","info"};
     }
 
     @Override
@@ -145,7 +148,7 @@ public class NewsChildFragment extends Fragment {
             public void onItemClick(@NonNull BaseQuickAdapter<?, ?> adapter, @NonNull View view, int position) {
                 Log.d("RVA", "TextViewHolderListener :" );
                 MultipleItemBean oneMultipleItemBean = dataList.get(position);
-                String html = URLs.host+oneMultipleItemBean.getLink();
+                String html = oneMultipleItemBean.getLink();
                 String name = oneMultipleItemBean.getId();
                 Log.i("RVA", html);
                 Intent i = new Intent();
@@ -247,14 +250,14 @@ public class NewsChildFragment extends Fragment {
                                 for (int i = 0; i < dataArray.length(); i++) {
                                     JSONObject dataObject = dataArray.getJSONObject(i);
                                     MultipleItemBean multipleItemBean = new MultipleItemBean();
-                                    multipleItemBean.setId(dataObject.getString("artId"));
-                                    multipleItemBean.setTitle(dataObject.getString("artTitle"));
-                                    multipleItemBean.setSubtitle(dataObject.getString("artSubtitle"));
-                                    multipleItemBean.setProgram(dataObject.getString("artProgram"));
-                                    multipleItemBean.setSource(dataObject.getBoolean("artSource"));
-                                    multipleItemBean.setEnabled(dataObject.getBoolean("artEnabled"));
-                                    multipleItemBean.setLink(dataObject.getString("artLink"));
-                                    multipleItemBean.setSupdl(dataObject.getBoolean("artSupdl"));
+                                    multipleItemBean.setId(dataObject.getString(headers[index]+"Id"));
+                                    multipleItemBean.setTitle(dataObject.getString(headers[index]+"Title"));
+                                    multipleItemBean.setSubtitle(dataObject.getString(headers[index]+"Subtitle"));
+                                    multipleItemBean.setProgram(dataObject.getString(headers[index]+"Program"));
+                                    multipleItemBean.setSource(dataObject.getBoolean(headers[index]+"Source"));
+                                    multipleItemBean.setEnabled(dataObject.getBoolean(headers[index]+"Enabled"));
+                                    multipleItemBean.setLink(dataObject.getString(headers[index]+"Link"));
+                                    if (index==0)multipleItemBean.setSupdl(dataObject.getBoolean(headers[index]+"Supdl"));
                                     multipleItemBean.setCreateTime(dataObject.getString("createTime"));
                                     multipleItemBean.setChangeTime(dataObject.getString("changeTime"));
                                     multipleItemBean.setType(MultipleItemBean.TYPE_ARTICLE);
@@ -268,6 +271,7 @@ public class NewsChildFragment extends Fragment {
                                 refreshData(data, data);
                             }
                         } catch (Exception e) {
+                            Log.i("加载列表错误",e.toString());
                             e.printStackTrace();
                         }
                     }
@@ -284,44 +288,6 @@ public class NewsChildFragment extends Fragment {
                 return headers;
             }
         });
-//
-//        MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(
-//                RequestSingletonFactory.getInstance().getPOSTStringRequest(mContext, url, map, token,
-//                        response -> {
-//                            try {
-//                                JSONObject jsonObject = new JSONObject(response.toString());
-//                                int code = jsonObject.getInt("code");
-//                                if (code == 200) {
-//                                    // 从JSONObject中获取"data"字段对应的JSONArray
-//                                    JSONArray dataArray = jsonObject.getJSONArray("data");
-//                                    // 遍历JSONArray并解析每个对象
-//                                    for (int i = 0; i < dataArray.length(); i++) {
-//                                        JSONObject dataObject = dataArray.getJSONObject(i);
-//                                        MultipleItemBean multipleItemBean = new MultipleItemBean();
-//                                        multipleItemBean.setId(dataObject.getInt("id"));
-//                                        multipleItemBean.setTitle(dataObject.getString("title"));
-//                                        multipleItemBean.setIntroduction(dataObject.getString("introduction"));
-//                                        multipleItemBean.setLocUrl(dataObject.getString("locUrl"));
-//                                        multipleItemBean.setType(MultipleItemBean.TYPE_ARTICLE);
-//                                        data.add(multipleItemBean);
-//                                        Log.d("data", multipleItemBean.toString());
-//                                    }
-//                                    //初始化RecycleView
-//                                    initRecycleView();
-//                                    //初始化Banner
-//                                    initBanner();
-//                                    refreshData(data, data);
-//                                }
-//                            } catch (Exception e) {
-//                                e.printStackTrace();
-//                            }
-//                        }, new Response.ErrorListener() {
-//                            @Override
-//                            public void onErrorResponse(VolleyError error) {
-//
-//                                Log.i("加载列表错误",error.toString());
-//                            }
-//                        }));
         return data;
     }
 }

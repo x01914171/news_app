@@ -101,7 +101,7 @@ public class VideoFragment extends Fragment {
     //初始化Tab
     private void initTab() {
         tabTitles =new ArrayList<>();
-        Collections.addAll(tabTitles, URLs.tabName);
+        Collections.addAll(tabTitles, URLs.video_tabName);
         //设置tab可以滑动
         tab_layout.setTabMode(TabLayout.MODE_SCROLLABLE);
         //设置指示器选中与未选中时的颜色
@@ -115,7 +115,7 @@ public class VideoFragment extends Fragment {
     //初始化Fragment
     private void initFragment() {
         fragmentList = new ArrayList<>();
-        for (String s : URLs.tabName) {
+        for (String s : URLs.video_tabName) {
             fragmentList.add(new NewsChildFragment(URLs.video_list,s,1));
         }
     }

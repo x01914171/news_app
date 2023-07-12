@@ -216,9 +216,7 @@ public class VideoDisplayActivity extends AppCompatActivity {
             bar.setDisplayHomeAsUpEnabled(true);
             bar.setHomeButtonEnabled(true);
         }
-//
-//
-//        webView = (WebView) findViewById(R.id.myWebview_video);
+
         Bundle extras = getIntent().getExtras();
         if (extras != null) {
             link = extras.getString("LINK");

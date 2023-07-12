@@ -3,19 +3,29 @@ package com.example.demoapp.activity;
 import static com.example.demoapp.bean.util.HttpServer.IP;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SearchView;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.text.HtmlCompat;
 
 import android.annotation.TargetApi;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
+import android.text.Html;
+import android.text.Spannable;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.ImageSpan;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -38,8 +48,15 @@ import android.widget.FrameLayout;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.RequestBuilder;
+import com.bumptech.glide.request.RequestOptions;
+import com.bumptech.glide.request.target.SimpleTarget;
+import com.bumptech.glide.request.target.Target;
+import com.bumptech.glide.request.transition.Transition;
 import com.example.demoapp.R;
 import com.example.demoapp.bean.Res;
+import com.example.demoapp.bean.util.GlideImageGetter;
 import com.example.demoapp.config.URLs;
 import com.example.demoapp.bean.util.HttpServer;
 import com.example.demoapp.bean.util.JSONParser;
@@ -56,7 +73,8 @@ import com.jidcoo.android.widget.commentview.defaults.DefaultCommentModel;
 import com.jidcoo.android.widget.commentview.defaults.DefaultViewStyleConfigurator;
 
 import org.json.JSONObject;
-
+import java.io.InputStream;
+import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -67,8 +85,8 @@ import butterknife.Unbinder;
 public class NewsDisplayActivity extends AppCompatActivity {
 //    private SystemBarTintManager tintManager;
     private Context context;
-    @BindView(R.id.myWebview)
-    WebView webView;
+    @BindView(R.id.content)
+    TextView content;
     private TextView authorAndTime;
     private String link;
     private String uuid;
@@ -77,15 +95,13 @@ public class NewsDisplayActivity extends AppCompatActivity {
     @BindView(R.id.myCommentView)
     CommentView commentView;
     private String data;
-    private Gson gson;
+
     @BindView(R.id.reply_editor)
     EditText editor;
     @BindView(R.id.sendReply)
     Button button;
-    @BindView(R.id.searchview)
-    SearchView searchview;
-    @BindView(R.id.search_view)
-    View search_view;
+
+
 
     private boolean isReply = false;
     private boolean isChildReply = false;
@@ -184,32 +200,17 @@ public class NewsDisplayActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         initWindow();
         setContentView(R.layout.activity_news_display);
+        ButterKnife.bind(this);// bindview
         context = this;
         //获取用户信息
         preferences = getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
-        if(preferences.contains("username")){
-            button.setEnabled(true);
-        }else {
-            button.setEnabled(false);
-        }
 
-        //设置SearchView自动缩小为图标
-        searchview.setIconifiedByDefault(false);//设为true则搜索栏 缩小成俄日一个图标点击展开
-        //设置该SearchView显示搜索按钮
-        searchview.setSubmitButtonEnabled(true);
-        //设置默认提示文字
-        searchview.setQueryHint("输入您想查找的内容");
+//        if(preferences.contains("username")){
+//            button.setEnabled(true);
+//        }else {
+//            button.setEnabled(false);
+//        }
 
-
-        search_view.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Log.d("TAG", "点击事件发生了");
-                Intent intent = new Intent(NewsDisplayActivity.this, SearchDisplayActivity.class);
-//                intent.putExtra("query", query);
-                startActivity(intent);
-            }
-        });
 
 
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
@@ -226,20 +227,12 @@ public class NewsDisplayActivity extends AppCompatActivity {
             link = extras.getString("LINK");
             uuid = extras.getString("NAME");
         }
-        webView.getSettings().setJavaScriptEnabled(true);
-        //访问网页
-        webView.loadUrl(link);
-        webView.setHorizontalScrollBarEnabled(false);
-        //系统默认会通过手机浏览器打开网页，为了能够直接通过WebView显示网页，则必须设置
-        webView.setWebViewClient(new WebViewClient(){
-            @Override
-            public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                //使用WebView加载显示url
-                view.loadUrl(url);
-                //返回true
-                return true;
-            }
-        });
+
+        // 加载内容
+//        initTextview();
+        GlideImageGetter imageGetter = new GlideImageGetter(this, content);
+
+        content.setText(Html.fromHtml(link, Html.FROM_HTML_MODE_LEGACY, imageGetter, null));
 
         // 回复事件
         button.setOnClickListener(new View.OnClickListener() {
@@ -336,13 +329,44 @@ public class NewsDisplayActivity extends AppCompatActivity {
         return super.onOptionsItemSelected(item);
     }
 
-    // 回调类
+    private void initTextview(){
+        if (link.contains("<img")) {
+            // TextView 中包含 <img> 标签，需要加载图片
+            RequestOptions requestOptions = new RequestOptions().override(Target.SIZE_ORIGINAL);
 
+            RequestBuilder<Bitmap> requestBuilder = Glide.with(this)
+                    .asBitmap()
+                    .load(link)
+                    .apply(requestOptions);
+            SimpleTarget<Bitmap> target = new SimpleTarget<Bitmap>() {
+                @Override
+                public void onResourceReady(Bitmap resource, Transition<? super Bitmap> transition) {
+                    SpannableStringBuilder spannedText = new SpannableStringBuilder();
+                    spannedText.append(HtmlCompat.fromHtml(link, HtmlCompat.FROM_HTML_MODE_LEGACY));
+                    ImageSpan imageSpan = new ImageSpan(getApplicationContext(), resource);
+                    int start = spannedText.toString().indexOf("<img");
+                    int end = spannedText.toString().indexOf(">", start) + 1;
+                    spannedText.setSpan(imageSpan, start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    content.setText(spannedText);
+                }
+            };
+
+            requestBuilder.into(target);
+        } else {
+            // TextView 中不包含 <img> 标签，不需要加载图片
+            content.setText(HtmlCompat.fromHtml(link, HtmlCompat.FROM_HTML_MODE_LEGACY));
+        }
+
+
+    }
+
+
+
+    // 回调类
     /**
      * 下拉刷新回调类
      */
     class MyOnPullRefreshCallback implements OnPullRefreshCallback {
-
         @Override
         public void refreshing() {
             load(IP + "?uuid="+uuid, 2);
@@ -352,7 +376,6 @@ public class NewsDisplayActivity extends AppCompatActivity {
         public void complete() {
             //加载完成后的操作
             Toast.makeText(NewsDisplayActivity.this, "刷新成功", Toast.LENGTH_LONG).show();
-
         }
 
         @Override

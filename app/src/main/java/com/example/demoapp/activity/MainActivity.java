@@ -62,6 +62,7 @@ public class MainActivity extends AppCompatActivity implements RadioGroup.OnChec
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         mContext = this;
+        startLogin();
         //加载Toolbar
         // Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         // setSupportActionBar(toolbar);
@@ -72,6 +73,7 @@ public class MainActivity extends AppCompatActivity implements RadioGroup.OnChec
         //获取第一个单选按钮，并设置其为选中状态
         maintab_1 = (RadioButton) findViewById(R.id.maintab_1);
         maintab_1.setChecked(true);
+
     }
 
     @Override
@@ -150,7 +152,6 @@ public class MainActivity extends AppCompatActivity implements RadioGroup.OnChec
                             Res res = JSONParser.parseJson(response.toString());
                             if (res.isSuccess()){
                                 Log.d("login_response",res.toString());
-                                Toast.makeText(mContext, "登录成功", Toast.LENGTH_SHORT).show();
                                 // 保存用户信息
                                 User user = JSONParser.parseUserJson(res.getData().toString());
                                 SharedPreferences.Editor editor = sharedPreferences.edit();
@@ -159,8 +160,6 @@ public class MainActivity extends AppCompatActivity implements RadioGroup.OnChec
                                 editor.putString("user",new Gson().toJson(user));
                                 editor.putString("token",user.getToken());
                                 editor.apply();
-                                Toast.makeText(mContext, user.getToken(), Toast.LENGTH_SHORT).show();
-                                finish();
                             }
                         }
                     }, new Response.ErrorListener() {
@@ -169,8 +168,6 @@ public class MainActivity extends AppCompatActivity implements RadioGroup.OnChec
                     Toast.makeText(mContext, "网络出错", Toast.LENGTH_SHORT).show();
                 }
             }));
-        }else {
-
         }
     }
 }

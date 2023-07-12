@@ -22,10 +22,13 @@
             android:layout_height="match_parent"
             android:orientation="vertical">
 
-            <WebView
-                android:id="@+id/myWebview"
+            <TextView
+                android:id="@+id/content"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:textColor="@color/haircolor_0"
+                android:layout_marginHorizontal="15dp"
+                />
 
 
 

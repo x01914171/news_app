@@ -25,7 +25,10 @@
                 android:id="@+id/desc"
                 android:layout_alignParentBottom="true"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"/>
+                android:layout_height="wrap_content"
+                android:textColor="#787575"
+                android:layout_marginBottom="15dp"
+                />
         </RelativeLayout>
     </LinearLayout>
 </LinearLayout>

@@ -8,8 +8,10 @@ package com.example.demoapp.config;
  */
 public class URLs {
 
-    public static String tabName[] = {"头条", "科技", "体育", "安徽", "财经", "足球", "娱乐", "电影", "汽车", "博客", "社会", "旅游"};
-
+    public static String art_tabName[] = {"小说", "科技", "体育", "安徽", "财经", "足球", "娱乐", "电影", "汽车", "博客", "社会", "旅游"};
+    public static String video_tabName[] = {"头条", "科技", "体育", "安徽", "财经", "足球", "娱乐", "电影", "汽车", "博客", "社会", "旅游"};
+    public static String info_tabName[] = {"头条", "科技", "体育", "安徽", "财经", "足球", "娱乐", "电影", "汽车", "博客", "社会", "旅游"};
+    public static String audio_tabName[] = {"头条", "科技", "体育", "安徽", "财经", "足球", "娱乐", "电影", "汽车", "博客", "社会", "旅游"};
     public static final String host = "http://120.27.232.26:9527";
 
     // 用户登录

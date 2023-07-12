@@ -257,7 +257,7 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
             uuid = extras.getString("NAME");
             Log.d("LINK",link);
         }
-
+        link = "https://v.api.aa1.cn/api/api-video-gaoxiao/index.php?aa1=rf7y8w5yf79u8hwf4" ;
         // 回复事件
         button.setOnClickListener(new View.OnClickListener() {
             @Override
