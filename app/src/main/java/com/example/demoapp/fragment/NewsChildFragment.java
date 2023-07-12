@@ -258,7 +258,7 @@ public class NewsChildFragment extends Fragment {
                                     multipleItemBean.setLink(dataObject.getString(headers[index]+"Link"));
                                     if (index==0)multipleItemBean.setSupdl(dataObject.getBoolean(headers[index]+"Supdl"));
                                     multipleItemBean.setCreateTime(dataObject.getString("createTime"));
-                                    multipleItemBean.setChangeTime(dataObject.getString("changeTime"));
+                                    multipleItemBean.setUpdatetime(dataObject.getString("updateTime"));
                                     multipleItemBean.setType(MultipleItemBean.TYPE_ARTICLE);
                                     data.add(multipleItemBean);
                                     Log.d("data", multipleItemBean.toString());

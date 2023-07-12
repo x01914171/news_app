@@ -8,10 +8,10 @@ package com.example.demoapp.config;
  */
 public class URLs {
 
-    public static String art_tabName[] = {"小说", "幼儿启蒙", "社会", "党风"};
-    public static String video_tabName[] = {"王者荣耀", "YouTube", "12345", "党史"};
-    public static String info_tabName[] = {"娱乐生活", "国际资讯", "社会"};
-    public static String audio_tabName[] = {"林俊杰专栏", "周杰伦专栏", "音乐"};
+    public static String art_tabName[] = {};
+    public static String video_tabName[] = {};
+    public static String info_tabName[] = {};
+    public static String audio_tabName[] = {};
     public static final String host = "http://120.27.232.26:9527";
 
     // 用户登录
@@ -48,8 +48,8 @@ public class URLs {
     //分页列表
     public static final String music_list =host+"/music/list";
 
-
-
+    // 获取栏目信息
+    public static String getsysDictData = host+"/sysDictData/list";
 
     // 评论内容
     public static String getCommentsByUuid = "comment/getCommentsByUuid";

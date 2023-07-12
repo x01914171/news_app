@@ -22,6 +22,9 @@ import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.Toast;
 
+import com.android.volley.AuthFailureError;
+import com.android.volley.Request;
+import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
@@ -38,10 +41,13 @@ import com.example.demoapp.fragment.VideoFragment;
 import com.example.demoapp.vollley.MySingleton;
 import com.google.gson.Gson;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
 
 public class MainActivity extends AppCompatActivity implements RadioGroup.OnCheckedChangeListener{
     //底部
@@ -56,25 +62,37 @@ public class MainActivity extends AppCompatActivity implements RadioGroup.OnChec
     private InformationFragment informationFragment;
     private SharedPreferences  sharedPreferences;
     private Context mContext;
-
+    private MainActivity main;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         mContext = this;
+        main=this;
         startLogin();
-        //加载Toolbar
-        // Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
-        // setSupportActionBar(toolbar);
-        //加载页面
-        fManager = getSupportFragmentManager();
-        tabmain_bottomNav = (RadioGroup) findViewById(R.id.tabmain_bottomNav);
-        tabmain_bottomNav.setOnCheckedChangeListener(this);
-        //获取第一个单选按钮，并设置其为选中状态
-        maintab_1 = (RadioButton) findViewById(R.id.maintab_1);
-        maintab_1.setChecked(true);
+        MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().addRequestFinishedListener(new RequestQueue.RequestFinishedListener<Object>() {
+            private int requestCount = 0;
+            @Override
+            public void onRequestFinished(Request<Object> request) {
+                requestCount++;
+                if (requestCount==4) {
+                    fManager = getSupportFragmentManager();
+                    tabmain_bottomNav = (RadioGroup) findViewById(R.id.tabmain_bottomNav);
+                    tabmain_bottomNav.setOnCheckedChangeListener(main);
+                    //获取第一个单选按钮，并设置其为选中状态
+                    maintab_1 = (RadioButton) findViewById(R.id.maintab_1);
+                    maintab_1.setChecked(true);
+                    MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().addRequestFinishedListener(new RequestQueue.RequestFinishedListener<Object>() {
+                        @Override
+                        public void onRequestFinished(Request<Object> request) {
 
-    }
+                        }
+                    });
+                }
+            }
+        });
+        getTabname();
+     }
 
     @Override
     public void onCheckedChanged(RadioGroup group, int checkedId) {
@@ -170,4 +188,73 @@ public class MainActivity extends AppCompatActivity implements RadioGroup.OnChec
             }));
         }
     }
+    private void getTabname(){
+        MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(request(0,"sys_tab_art"));
+        MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(request(1,"sys_tab_video"));
+        MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(request(2,"sys_tab_news"));
+        MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(request(3,"sys_tab_audio"));
+
+    }
+
+    private JsonObjectRequest request(int index,String type){
+        Map map = new HashMap();
+
+        map.put("dictType",type);
+        map.put("page","1");
+        map.put("pageSize","10000");
+        map.put("status","");
+        return new JsonObjectRequest(URLs.getsysDictData, new JSONObject(map),
+                new Response.Listener() {
+                    @Override
+                    public void onResponse(Object response) {
+                        try {
+                            ArrayList<String> tabName = new ArrayList<String>();
+                            JSONObject jsonObject = new JSONObject(response.toString());
+                            int code = jsonObject.getInt("code");
+                            if (code == 200) {
+                                JSONObject jdata = jsonObject.getJSONObject("data");
+                                JSONArray dataArray = jdata.getJSONArray("records");
+                                // 遍历JSONArray并解析每个对象
+                                for (int i = 0; i < dataArray.length(); i++) {
+                                    JSONObject dataObject = dataArray.getJSONObject(i);
+                                    tabName.add(dataObject.getString("dictLabel"));
+                                }
+                                switch (index){
+                                    case 0:
+                                        URLs.art_tabName = tabName.toArray(new String[tabName.size()]);
+                                        break;
+                                    case 1:
+                                        URLs.video_tabName = tabName.toArray(new String[tabName.size()]);
+                                        break;
+                                    case 2:
+                                        URLs.info_tabName = tabName.toArray(new String[tabName.size()]);
+                                        break;
+                                    case 3:
+                                        URLs.audio_tabName = tabName.toArray(new String[tabName.size()]);
+                                        break;
+                                }
+                            }
+                        } catch (Exception e) {
+                            Log.i("获取字典错误",e.toString());
+                            e.printStackTrace();
+                        }
+                    }
+                }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError error) {
+                Toast.makeText(mContext, "网络出错", Toast.LENGTH_SHORT).show();
+                Log.i("网络出错",error.toString());
+            }
+        }){
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> headers = new HashMap<>();
+                sharedPreferences = mContext.getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
+                if (!sharedPreferences.contains("token")) return super.getHeaders();
+                headers.put("token", sharedPreferences.getString("token",""));
+                return headers;
+            }
+        };
+    }
+
 }

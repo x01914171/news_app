@@ -2,6 +2,7 @@ package com.example.demoapp.fragment;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
 
@@ -22,6 +23,10 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.android.volley.AuthFailureError;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonObjectRequest;
 import com.chad.library.adapter.base.listener.GridSpanSizeLookup;
 import com.example.demoapp.R;
 import com.example.demoapp.brvah.adapter.MyBannerAdapter;
@@ -40,9 +45,14 @@ import com.scwang.smart.refresh.layout.listener.OnLoadMoreListener;
 import com.scwang.smart.refresh.layout.listener.OnRefreshListener;
 
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 
 public class NewsFragment extends Fragment {
@@ -61,6 +71,7 @@ public class NewsFragment extends Fragment {
     private int currentPage;
     private int selectedIndex;
     SmartRefreshLayout smartRefreshLayout;
+    SharedPreferences sharedPreferences;
 
     public static final String INTENT_INT_INDEX = "intent_int_index";
 
@@ -77,6 +88,7 @@ public class NewsFragment extends Fragment {
         mContext = getContext();
         currentPage = 1;
         selectedIndex=0;
+        sharedPreferences = mContext.getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
 
     }
 
@@ -167,6 +179,7 @@ public class NewsFragment extends Fragment {
             currentPage = 1;
         }
     }
+
 
     /**
      * FragmentAdapter，管理Fragment

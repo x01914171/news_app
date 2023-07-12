@@ -40,7 +40,7 @@ public class MultipleItemBean implements MultiItemEntity {
     private String link;
     private boolean supdl;
     private String createTime;
-    private String changeTime;
+    private String updatetime;
 
     public String getId() {
         return id;
@@ -122,12 +122,12 @@ public class MultipleItemBean implements MultiItemEntity {
         this.createTime = createTime;
     }
 
-    public String getChangeTime() {
-        return changeTime;
+    public String getUpdatetime() {
+        return updatetime;
     }
 
-    public void setChangeTime(String changeTime) {
-        this.changeTime = changeTime;
+    public void setUpdatetime(String updatetime) {
+        this.updatetime = updatetime;
     }
 
     @Override
