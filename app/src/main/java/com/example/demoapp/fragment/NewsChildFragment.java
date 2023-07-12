@@ -120,10 +120,6 @@ public class NewsChildFragment extends Fragment {
 
     //视图绑定
     private void initView(View view) {
-        //refresh刷新
-        refresh_layout = (SwipeRefreshLayout) view.findViewById(R.id.refresh_layout);
-        //设置下拉刷新的颜色
-        refresh_layout.setColorSchemeResources(R.color.btn_pressed);
         //recycler_view列表
         recycler_view = (RecyclerView) view.findViewById(R.id.recycler_view);
     }

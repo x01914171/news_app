@@ -329,38 +329,6 @@ public class NewsDisplayActivity extends AppCompatActivity {
         return super.onOptionsItemSelected(item);
     }
 
-    private void initTextview(){
-        if (link.contains("<img")) {
-            // TextView 中包含 <img> 标签，需要加载图片
-            RequestOptions requestOptions = new RequestOptions().override(Target.SIZE_ORIGINAL);
-
-            RequestBuilder<Bitmap> requestBuilder = Glide.with(this)
-                    .asBitmap()
-                    .load(link)
-                    .apply(requestOptions);
-            SimpleTarget<Bitmap> target = new SimpleTarget<Bitmap>() {
-                @Override
-                public void onResourceReady(Bitmap resource, Transition<? super Bitmap> transition) {
-                    SpannableStringBuilder spannedText = new SpannableStringBuilder();
-                    spannedText.append(HtmlCompat.fromHtml(link, HtmlCompat.FROM_HTML_MODE_LEGACY));
-                    ImageSpan imageSpan = new ImageSpan(getApplicationContext(), resource);
-                    int start = spannedText.toString().indexOf("<img");
-                    int end = spannedText.toString().indexOf(">", start) + 1;
-                    spannedText.setSpan(imageSpan, start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-                    content.setText(spannedText);
-                }
-            };
-
-            requestBuilder.into(target);
-        } else {
-            // TextView 中不包含 <img> 标签，不需要加载图片
-            content.setText(HtmlCompat.fromHtml(link, HtmlCompat.FROM_HTML_MODE_LEGACY));
-        }
-
-
-    }
-
-
 
     // 回调类
     /**

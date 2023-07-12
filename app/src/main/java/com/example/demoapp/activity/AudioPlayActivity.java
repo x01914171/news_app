@@ -231,6 +231,8 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
         unbinder = ButterKnife.bind(this);
         initWidget();
 
+        ivCover.setImageResource(R.drawable.image_01);
+
         // comment
         gson = new Gson();
         //用户信息

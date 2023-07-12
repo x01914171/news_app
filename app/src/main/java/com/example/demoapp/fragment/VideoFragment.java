@@ -2,15 +2,18 @@ package com.example.demoapp.fragment;
 
 import android.content.Context;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.widget.ViewPager2;
 
@@ -41,7 +44,7 @@ public class VideoFragment extends Fragment {
     private List<String> tabTitles;
     //切换的Fragment
     private List<Fragment> fragmentList;
-
+    SwipeRefreshLayout swipeRefreshLayout;
     public VideoFragment() {
     }
 
@@ -90,6 +93,20 @@ public class VideoFragment extends Fragment {
             @Override
             public void onTabReselected(TabLayout.Tab tab) {}
         });
+        // 下拉刷新绑定
+        swipeRefreshLayout.setColorSchemeResources(R.color.theme_color);
+        swipeRefreshLayout.setOnRefreshListener(new SwipeRefreshLayout.OnRefreshListener() {
+            @Override
+            public void onRefresh() {
+                // 执行下拉刷新操作
+                // 例如重新加载数据
+                initFragment();
+                Toast.makeText(mContext, "刷新成功", Toast.LENGTH_SHORT).show();
+                // 刷新完成后停止刷新动画
+                swipeRefreshLayout.setRefreshing(false);
+            }
+        });
+
     }
     //视图绑定
     private void initView(View view) {
@@ -97,6 +114,7 @@ public class VideoFragment extends Fragment {
         tab_layout =  (TabLayout) view.findViewById(R.id.tab_layout);
         //ViewPager2
         view_pager =  (ViewPager2) view.findViewById(R.id.view_pager);
+        swipeRefreshLayout = view.findViewById(R.id.swipeRefreshLayout);
     }
     //初始化Tab
     private void initTab() {

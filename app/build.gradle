@@ -47,7 +47,7 @@ dependencies {
     //banner
     implementation 'io.github.youth5201314:banner:2.2.2'
     //下拉刷新
-    implementation "androidx.swiperefreshlayout:swiperefreshlayout:1.0.0"
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
     // 评论
     implementation 'com.jidcoo.android.widget.commentview:CommentView:1.0.0'
 
@@ -68,4 +68,6 @@ dependencies {
     annotationProcessor 'com.github.bumptech.glide:compiler:4.8.0'
     //圆形imageview
     implementation 'de.hdodenhof:circleimageview:3.1.0'
+
+
 }
