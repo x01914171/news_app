@@ -60,8 +60,6 @@ import java.util.Map;
 public class NewsChildFragment extends Fragment {
     private String tabType;
 
-    //refresh刷新
-    private SwipeRefreshLayout refresh_layout;
     //recycler_view列表
     private RecyclerView recycler_view;
     //适配器
@@ -160,6 +158,7 @@ public class NewsChildFragment extends Fragment {
                         break;
                     case 3:
                         i = new Intent(mContext, InformationDisplayActivity.class);
+                        i.putExtra("downloadEnable",oneMultipleItemBean.isEnabled());
                         break;
                 };
                 i.putExtra("LINK", html);

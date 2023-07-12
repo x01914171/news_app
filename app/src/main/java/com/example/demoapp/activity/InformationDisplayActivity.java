@@ -10,10 +10,13 @@ import androidx.appcompat.widget.Toolbar;
 import android.annotation.TargetApi;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
+import android.text.Html;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.MenuItem;
@@ -34,8 +37,10 @@ import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.example.demoapp.R;
 import com.example.demoapp.bean.Res;
+import com.example.demoapp.bean.util.GlideImageGetter;
 import com.example.demoapp.bean.util.HttpServer;
 import com.example.demoapp.bean.util.JSONParser;
+import com.example.demoapp.bean.util.StringUtils;
 import com.example.demoapp.config.URLs;
 import com.example.demoapp.vollley.MySingleton;
 import com.google.gson.Gson;
@@ -55,10 +60,11 @@ import java.util.Map;
 
 public class InformationDisplayActivity extends AppCompatActivity {
     private Context context;
-    private WebView webView;
-    private TextView authorAndTime;
+    private TextView content;
+    private TextView download;
     private String link;
     private String uuid;
+    private boolean enable;
 
     //comment
     private CommentView commentView;
@@ -167,6 +173,8 @@ public class InformationDisplayActivity extends AppCompatActivity {
         gson = new Gson();
         editor = findViewById(R.id.reply_editor);
         button = findViewById(R.id.sendReply);
+        content = findViewById(R.id.content);
+        download = findViewById(R.id.download);
         //获取用户信息
         preferences = getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
         if(preferences.contains("username")){
@@ -175,6 +183,35 @@ public class InformationDisplayActivity extends AppCompatActivity {
             button.setEnabled(false);
         }
 
+        Bundle extras = getIntent().getExtras();
+        if (extras != null) {
+            link = extras.getString("LINK");
+            uuid = extras.getString("NAME");
+            enable = extras.getBoolean("downloadEnable");
+        }
+
+        if (enable){
+            download.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    
+                }
+            });
+        }else download.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Toast.makeText(context, "当前资源无法下载", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+
+        // 点击下载
+        download.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+            }
+        });
 
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -185,26 +222,12 @@ public class InformationDisplayActivity extends AppCompatActivity {
             bar.setHomeButtonEnabled(true);
         }
 
-        webView = (WebView) findViewById(R.id.myWebview);
-        Bundle extras = getIntent().getExtras();
-        if (extras != null) {
-            link = extras.getString("LINK");
-            uuid = extras.getString("NAME");
-        }
-        webView.getSettings().setJavaScriptEnabled(true);
-        //访问网页
-        webView.loadUrl(link);
-        webView.setHorizontalScrollBarEnabled(false);
-        //系统默认会通过手机浏览器打开网页，为了能够直接通过WebView显示网页，则必须设置
-        webView.setWebViewClient(new WebViewClient(){
-            @Override
-            public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                //使用WebView加载显示url
-                view.loadUrl(url);
-                //返回true
-                return true;
-            }
-        });
+
+
+
+        // 加载内容
+        GlideImageGetter imageGetter = new GlideImageGetter(this, content);
+        content.setText(Html.fromHtml(link, Html.FROM_HTML_MODE_LEGACY, imageGetter, null));
 
         // 回复事件
         button.setOnClickListener(new View.OnClickListener() {

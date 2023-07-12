@@ -229,9 +229,7 @@ public class NewsDisplayActivity extends AppCompatActivity {
         }
 
         // 加载内容
-//        initTextview();
         GlideImageGetter imageGetter = new GlideImageGetter(this, content);
-
         content.setText(Html.fromHtml(link, Html.FROM_HTML_MODE_LEGACY, imageGetter, null));
 
         // 回复事件
