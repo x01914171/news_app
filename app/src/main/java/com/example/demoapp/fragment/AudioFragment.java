@@ -113,6 +113,7 @@ public class AudioFragment extends Fragment {
         int indicatorColor = ContextCompat.getColor(mContext, R.color.theme_color);
         tab_layout.setSelectedTabIndicatorColor(indicatorColor);
     }
+
     //初始化Fragment
     private void initFragment() {
         fragmentList = new ArrayList<>();

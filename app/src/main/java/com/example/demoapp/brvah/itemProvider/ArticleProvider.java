@@ -30,5 +30,7 @@ public class ArticleProvider extends BaseItemProvider<MultipleItemBean> {
     public void convert(@NotNull BaseViewHolder baseViewHolder, MultipleItemBean multipleItemBean) {
         baseViewHolder.setText(R.id.title, multipleItemBean.getTitle());
         baseViewHolder.setText(R.id.desc, multipleItemBean.getSubtitle());
+        baseViewHolder.setText(R.id.author, multipleItemBean.getAuthor());
+        baseViewHolder.setText(R.id.date, multipleItemBean.getCreateTime().split(" ")[0]);
     }
 }

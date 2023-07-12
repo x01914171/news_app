@@ -9,9 +9,9 @@ package com.example.demoapp.config;
 public class URLs {
 
     public static String art_tabName[] = {"小说", "幼儿启蒙", "社会", "党风"};
-    public static String video_tabName[] = {"头条", "科技", "体育", "安徽", "财经", "足球", "娱乐", "电影", "汽车", "博客", "社会", "旅游"};
-    public static String info_tabName[] = {"头条", "科技", "体育", "安徽", "财经", "足球", "娱乐", "电影", "汽车", "博客", "社会", "旅游"};
-    public static String audio_tabName[] = {"头条", "科技", "体育", "安徽", "财经", "足球", "娱乐", "电影", "汽车", "博客", "社会", "旅游"};
+    public static String video_tabName[] = {"王者荣耀", "YouTube", "12345", "党史"};
+    public static String info_tabName[] = {"娱乐生活", "国际资讯", "社会"};
+    public static String audio_tabName[] = {"林俊杰专栏", "周杰伦专栏", "音乐"};
     public static final String host = "http://120.27.232.26:9527";
 
     // 用户登录

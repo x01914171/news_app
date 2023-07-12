@@ -232,7 +232,7 @@ public class NewsChildFragment extends Fragment {
         HashMap map = new HashMap();
         map.put("page","0");
         map.put("pageSize","10");
-        map.put("artProgram",this.tabType);
+        map.put(headers[index]+"Program",this.tabType);
         MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(url, new JSONObject(map),
                 new Response.Listener() {
                     @Override
