@@ -47,11 +47,13 @@ import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.ExoPlayer;
 import com.google.android.exoplayer2.ExoPlayerFactory;
 import com.google.android.exoplayer2.Format;
+import com.google.android.exoplayer2.MediaItem;
 import com.google.android.exoplayer2.Player;
 import com.google.android.exoplayer2.SimpleExoPlayer;
 import com.google.android.exoplayer2.source.MediaSource;
 import com.google.android.exoplayer2.source.ProgressiveMediaSource;
 import com.google.android.exoplayer2.source.TrackGroupArray;
+import com.google.android.exoplayer2.source.hls.HlsMediaSource;
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
 import com.google.android.exoplayer2.trackselection.MappingTrackSelector;
 import com.google.android.exoplayer2.trackselection.TrackSelector;
@@ -59,9 +61,11 @@ import com.google.android.exoplayer2.ui.AspectRatioFrameLayout;
 import com.google.android.exoplayer2.ui.PlayerView;
 import com.google.android.exoplayer2.upstream.DataSource;
 import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory;
+import com.google.android.exoplayer2.upstream.cache.CacheDataSource;
 import com.google.android.exoplayer2.upstream.cache.CacheDataSourceFactory;
 import com.google.android.exoplayer2.upstream.cache.LeastRecentlyUsedCacheEvictor;
 import com.google.android.exoplayer2.upstream.cache.SimpleCache;
+import com.google.android.exoplayer2.util.Util;
 import com.google.gson.Gson;
 import com.jidcoo.android.widget.commentview.CommentView;
 import com.jidcoo.android.widget.commentview.callback.OnCommentLoadMoreCallback;
@@ -265,8 +269,12 @@ public class VideoDisplayActivity extends AppCompatActivity {
             }
         });
 
-// 开始加载媒体并准备播放器
-        player.prepare();
+        DataSource.Factory dataSourceFactory = new DefaultDataSourceFactory(context, Util.getUserAgent(context, "DemoApp"));
+        // 创建一个 HlsMediaSource，传入 m3u8 的 URL
+        HlsMediaSource mediaSource = new HlsMediaSource.Factory(dataSourceFactory).createMediaSource(Uri.parse("https://mooc2vod.stu.126.net/nos/hls/2020/04/06/1216402421_beb258e5a69d4db983784577fb7abca5_sd.m3u8?ak=7909bff134372bffca53cdc2c17adc27a4c38c6336120510aea1ae1790819de8d94949db467cb6edafe4d0eefb675786016c88189f39fe8d81967cee5eb92d7d3059f726dc7bb86b92adbc3d5b34b1326a0e2dca50c43dff4be25d6b9b59bff6623591d5e74d0640a136e4a4f0e4eb71"));
+        // 开始加载媒体并准备播放器
+        player.prepare(mediaSource);
+        player.setPlayWhenReady(true);
 
         // 回复事件
         button.setOnClickListener(new View.OnClickListener() {
@@ -338,22 +346,28 @@ public class VideoDisplayActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        link = "https://v.api.aa1.cn/api/api-video-gaoxiao/index.php?aa1=rf7y8w5yf79u8hwf4" ;
-        Uri videoUri = Uri.parse(link);
+        link = "https://mooc2vod.stu.126.net/nos/hls/2020/04/06/1216402421_beb258e5a69d4db983784577fb7abca5_sd.m3u8?ak=7909bff134372bffca53cdc2c17adc27a4c38c6336120510aea1ae1790819de8d94949db467cb6edafe4d0eefb675786016c88189f39fe8d81967cee5eb92d7d3059f726dc7bb86b92adbc3d5b34b1326a0e2dca50c43dff4be25d6b9b59bff6623591d5e74d0640a136e4a4f0e4eb71" ;
 
         // 创建一个默认的Cache实例
         cache = MySingleton.getCache(context);
 
-        // 使用DefaultDataSourceFactory创建数据源工厂，并使用CacheDataSourceFactory包装它以支持缓存
-        DataSource.Factory dataSourceFactory = new DefaultDataSourceFactory(this, "exoplayer-sample");
-        DataSource.Factory cacheDataSourceFactory = new CacheDataSourceFactory(cache, dataSourceFactory);
+        // 创建数据源工厂，并包装在CacheDataSourceFactory中以实现缓存功能
+        // 创建数据源工厂，并包装在CacheDataSourceFactory中以实现缓存功能
+        DefaultDataSourceFactory dataSourceFactory = new DefaultDataSourceFactory(this,
+                Util.getUserAgent(this, "ExoPlayer"));
+        CacheDataSource.Factory cacheDataSourceFactory = new CacheDataSource.Factory()
+                .setCache(cache)
+                .setUpstreamDataSourceFactory(dataSourceFactory)
+                .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_FOR_UNSET_LENGTH_REQUESTS |
+                        CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR);
 
-        // 使用ProgressiveMediaSource.Factory创建媒体源，并设置缓存相关参数
-        MediaSource mediaSource = new ProgressiveMediaSource.Factory(cacheDataSourceFactory)
-                .createMediaSource(videoUri);
+        // 创建HlsMediaSource
+        MediaSource mediaSource = new HlsMediaSource.Factory(cacheDataSourceFactory)
+                .createMediaSource(MediaItem.fromUri(Uri.parse(link)));
 
-        player.prepare(mediaSource);
-        player.setPlayWhenReady(true); // 自动开始播放视频
+        // 准备播放
+        player.setMediaSource(mediaSource) ;
+        player.setPlayWhenReady(true);
 
     }
     @Override
@@ -370,6 +384,7 @@ public class VideoDisplayActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        player.release();
 //        if(cache!=null){cache.release();}
     }
 
