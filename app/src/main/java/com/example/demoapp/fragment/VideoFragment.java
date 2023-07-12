@@ -21,6 +21,8 @@ import com.example.demoapp.R;
 import com.example.demoapp.config.URLs;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
+import com.scwang.smart.refresh.header.MaterialHeader;
+import com.scwang.smart.refresh.layout.SmartRefreshLayout;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -44,7 +46,9 @@ public class VideoFragment extends Fragment {
     private List<String> tabTitles;
     //切换的Fragment
     private List<Fragment> fragmentList;
-    SwipeRefreshLayout swipeRefreshLayout;
+    SmartRefreshLayout smartRefreshLayout;
+    private int currentPage;
+    private int selectedIndex;
     public VideoFragment() {
     }
 
@@ -56,6 +60,8 @@ public class VideoFragment extends Fragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         mContext = getContext();
+        currentPage = 1;
+        selectedIndex=0;
     }
 
     @Override
@@ -85,6 +91,7 @@ public class VideoFragment extends Fragment {
             public void onTabSelected(TabLayout.Tab tab) {
                 view_pager.setCurrentItem(tab.getPosition(), true);
                 view_pager.post(() -> view_pager.requestLayout());
+                selectedIndex = tab.getPosition();
             }
 
             @Override
@@ -93,20 +100,6 @@ public class VideoFragment extends Fragment {
             @Override
             public void onTabReselected(TabLayout.Tab tab) {}
         });
-        // 下拉刷新绑定
-        swipeRefreshLayout.setColorSchemeResources(R.color.theme_color);
-        swipeRefreshLayout.setOnRefreshListener(new SwipeRefreshLayout.OnRefreshListener() {
-            @Override
-            public void onRefresh() {
-                // 执行下拉刷新操作
-                // 例如重新加载数据
-                initFragment();
-                Toast.makeText(mContext, "刷新成功", Toast.LENGTH_SHORT).show();
-                // 刷新完成后停止刷新动画
-                swipeRefreshLayout.setRefreshing(false);
-            }
-        });
-
     }
     //视图绑定
     private void initView(View view) {
@@ -114,7 +107,23 @@ public class VideoFragment extends Fragment {
         tab_layout =  (TabLayout) view.findViewById(R.id.tab_layout);
         //ViewPager2
         view_pager =  (ViewPager2) view.findViewById(R.id.view_pager);
-        swipeRefreshLayout = view.findViewById(R.id.swipeRefreshLayout);
+        smartRefreshLayout = view.findViewById(R.id.smartRefreshLayout);
+
+
+        MaterialHeader materialHeader = (MaterialHeader) smartRefreshLayout.getRefreshHeader();
+        materialHeader.setColorSchemeColors(getResources().getColor(R.color.theme_color));
+        // 设置下拉刷新监听器
+        smartRefreshLayout.setOnRefreshListener(smartRefreshLayout -> {
+            // 执行刷新操作的代码
+            smartRefreshLayout.finishRefresh();
+        });
+
+        // 设置上拉加载监听器
+        smartRefreshLayout.setOnLoadMoreListener(smartRefreshLayout -> {
+            // 执行加载更多操作的代码
+            smartRefreshLayout.finishLoadMore();
+        });
+
     }
     //初始化Tab
     private void initTab() {
@@ -134,9 +143,11 @@ public class VideoFragment extends Fragment {
     private void initFragment() {
         fragmentList = new ArrayList<>();
         for (String s : URLs.video_tabName) {
-            fragmentList.add(new NewsChildFragment(URLs.video_list,s,1));
+            fragmentList.add(new NewsChildFragment(URLs.video_list,s,1, 1));
+            currentPage = 1;
         }
     }
+
 
     /**
      * FragmentAdapter，管理Fragment

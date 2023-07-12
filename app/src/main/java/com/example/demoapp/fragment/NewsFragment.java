@@ -2,6 +2,7 @@ package com.example.demoapp.fragment;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.graphics.Color;
 import android.os.Bundle;
 
 import androidx.annotation.ColorRes;
@@ -10,11 +11,7 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
-import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentPagerAdapter;
-import androidx.recyclerview.widget.GridLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.widget.ViewPager2;
 
@@ -35,14 +32,13 @@ import com.example.demoapp.factory.RequestSingletonFactory;
 import com.example.demoapp.vollley.MySingleton;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
-import com.youth.banner.Banner;
-import com.youth.banner.config.IndicatorConfig;
-import com.youth.banner.holder.BannerImageHolder;
-import com.youth.banner.indicator.CircleIndicator;
-import com.youth.banner.listener.OnPageChangeListener;
+import com.scwang.smart.refresh.footer.ClassicsFooter;
+import com.scwang.smart.refresh.header.MaterialHeader;
+import com.scwang.smart.refresh.layout.SmartRefreshLayout;
+import com.scwang.smart.refresh.layout.api.RefreshLayout;
+import com.scwang.smart.refresh.layout.listener.OnLoadMoreListener;
+import com.scwang.smart.refresh.layout.listener.OnRefreshListener;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -62,8 +58,9 @@ public class NewsFragment extends Fragment {
     private List<String> tabTitles;
     //切换的Fragment
     private List<Fragment> fragmentList;
-
-    SwipeRefreshLayout swipeRefreshLayout;
+    private int currentPage;
+    private int selectedIndex;
+    SmartRefreshLayout smartRefreshLayout;
 
     public static final String INTENT_INT_INDEX = "intent_int_index";
 
@@ -78,6 +75,9 @@ public class NewsFragment extends Fragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         mContext = getContext();
+        currentPage = 1;
+        selectedIndex=0;
+
     }
 
     @Override
@@ -92,6 +92,7 @@ public class NewsFragment extends Fragment {
         initTab();
         return view;
     }
+
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         // 设置ViewPager的适配器
@@ -107,6 +108,7 @@ public class NewsFragment extends Fragment {
             public void onTabSelected(TabLayout.Tab tab) {
                 view_pager.setCurrentItem(tab.getPosition(), true);
                 view_pager.post(() -> view_pager.requestLayout());
+                selectedIndex = tab.getPosition();
             }
 
             @Override
@@ -115,30 +117,36 @@ public class NewsFragment extends Fragment {
             @Override
             public void onTabReselected(TabLayout.Tab tab) {}
         });
-        swipeRefreshLayout.setColorSchemeResources(R.color.theme_color);
-        swipeRefreshLayout.setOnRefreshListener(new SwipeRefreshLayout.OnRefreshListener() {
-            @Override
-            public void onRefresh() {
-                // 执行下拉刷新操作
-                // 例如重新加载数据
-                initFragment();
-                Toast.makeText(mContext, "刷新成功", Toast.LENGTH_SHORT).show();
-                // 刷新完成后停止刷新动画
-                swipeRefreshLayout.setRefreshing(false);
-            }
-        });
     }
+
     //视图绑定
     private void initView(View view) {
         //tab
-        tab_layout =  (TabLayout) view.findViewById(R.id.tab_layout);
+        tab_layout = (TabLayout) view.findViewById(R.id.tab_layout);
         //ViewPager2
-        view_pager =  (ViewPager2) view.findViewById(R.id.view_pager);
-        swipeRefreshLayout = view.findViewById(R.id.swipeRefreshLayout);
+        view_pager = (ViewPager2) view.findViewById(R.id.view_pager);
+        smartRefreshLayout = view.findViewById(R.id.smartRefreshLayout);
+
+        MaterialHeader materialHeader = (MaterialHeader) smartRefreshLayout.getRefreshHeader();
+        materialHeader.setColorSchemeColors(getResources().getColor(R.color.theme_color));
+        smartRefreshLayout.setOnRefreshListener(new OnRefreshListener() {
+            @Override
+            public void onRefresh(RefreshLayout smartRefreshLayout) {
+
+                Toast.makeText(mContext, "刷新成功", Toast.LENGTH_SHORT).show();
+                smartRefreshLayout.finishRefresh();//传入false表示刷新失败
+            }
+        });
+        smartRefreshLayout.setOnLoadMoreListener(new OnLoadMoreListener() {
+            @Override
+            public void onLoadMore(RefreshLayout smartRefreshLayout) {
+                smartRefreshLayout.finishLoadMore();//传入false表示加载失败
+            }
+        });
     }
-    //初始化Tab
-    private void initTab() {
-        tabTitles =new ArrayList<>();
+            //初始化Tab
+    private void initTab () {
+        tabTitles = new ArrayList<>();
         Collections.addAll(tabTitles, URLs.art_tabName);
         //设置tab可以滑动
         tab_layout.setTabMode(TabLayout.MODE_SCROLLABLE);
@@ -150,11 +158,13 @@ public class NewsFragment extends Fragment {
         int indicatorColor = ContextCompat.getColor(mContext, R.color.theme_color);
         tab_layout.setSelectedTabIndicatorColor(indicatorColor);
     }
+
     //初始化Fragment
-    private void initFragment() {
+    private void initFragment () {
         fragmentList = new ArrayList<>();
         for (String s : URLs.art_tabName) {
-            fragmentList.add(new NewsChildFragment(URLs.article_list,s,0));
+            fragmentList.add(new NewsChildFragment(URLs.article_list, s, 0, 1));
+            currentPage = 1;
         }
     }
 

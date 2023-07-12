@@ -79,6 +79,7 @@ public class NewsChildFragment extends Fragment {
     //  主界面四选项下标
     private int index;
     private String url;
+    private int page;
 
     private SharedPreferences preferences;
 
@@ -86,10 +87,11 @@ public class NewsChildFragment extends Fragment {
     public NewsChildFragment() {
     }
 
-    public NewsChildFragment(String url,String tabType,int index) {
+    public NewsChildFragment(String url,String tabType,int index,int page) {
         this.tabType = tabType;
         this.url = url;
         this.index = index;
+        this.page = page;
     }
 
     public static NewsChildFragment newInstance() {
@@ -226,7 +228,7 @@ public class NewsChildFragment extends Fragment {
         String token = preferences.getString("token","");
         HashMap map = new HashMap();
         map.put("page","0");
-        map.put("pageSize","10");
+        map.put("pageSize","50");
         map.put(headers[index]+"Program",this.tabType);
         MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(url, new JSONObject(map),
                 new Response.Listener() {
