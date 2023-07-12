@@ -256,6 +256,7 @@ public class NewsChildFragment extends Fragment {
                                     multipleItemBean.setSubtitle(dataObject.getString(headers[index]+"Subtitle"));
                                     multipleItemBean.setProgram(dataObject.getString(headers[index]+"Program"));
                                     multipleItemBean.setSource(dataObject.getBoolean(headers[index]+"Source"));
+                                    multipleItemBean.setAuthor(dataObject.getString(headers[index]+"Author"));
                                     multipleItemBean.setEnabled(dataObject.getBoolean(headers[index]+"Enabled"));
                                     multipleItemBean.setLink(dataObject.getString(headers[index]+"Link"));
                                     if (index==0)multipleItemBean.setSupdl(dataObject.getBoolean(headers[index]+"Supdl"));
