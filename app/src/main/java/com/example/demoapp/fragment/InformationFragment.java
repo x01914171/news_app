@@ -117,6 +117,7 @@ public class InformationFragment extends Fragment {
         // 设置下拉刷新监听器
         smartRefreshLayout.setOnRefreshListener(smartRefreshLayout -> {
             NewsChildFragment currentFragment = (NewsChildFragment) fragmentList.get(selectedIndex);
+            currentFragment.setPage(1);
             currentFragment.refreshData();
             smartRefreshLayout.finishRefresh();//传入false表示刷新失败
             Toast.makeText(mContext, "刷新成功", Toast.LENGTH_SHORT).show();
@@ -124,8 +125,9 @@ public class InformationFragment extends Fragment {
 
         // 设置上拉加载监听器
         smartRefreshLayout.setOnLoadMoreListener(smartRefreshLayout -> {
-            // 执行加载更多操作的代码
-            smartRefreshLayout.finishLoadMore();
+            NewsChildFragment currentFragment = (NewsChildFragment) fragmentList.get(selectedIndex);
+            currentFragment.loadMoreData();
+            smartRefreshLayout.finishLoadMore();//传入false表示加载失败
         });
 
     }
@@ -147,7 +149,7 @@ public class InformationFragment extends Fragment {
     private void initFragment() {
         fragmentList = new ArrayList<>();
         for (String s : URLs.info_tabName) {
-            fragmentList.add(new NewsChildFragment(URLs.information_list,s,3,0));
+            fragmentList.add(new NewsChildFragment(URLs.information_list,s,3,1));
         }
     }
 

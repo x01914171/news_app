@@ -141,12 +141,14 @@ public class NewsFragment extends Fragment {
         view_pager = (ViewPager2) view.findViewById(R.id.view_pager);
         smartRefreshLayout = view.findViewById(R.id.smartRefreshLayout);
 
+        //刷新监听
         MaterialHeader materialHeader = (MaterialHeader) smartRefreshLayout.getRefreshHeader();
         materialHeader.setColorSchemeColors(getResources().getColor(R.color.theme_color));
         smartRefreshLayout.setOnRefreshListener(new OnRefreshListener() {
             @Override
             public void onRefresh(RefreshLayout smartRefreshLayout) {
                 NewsChildFragment currentFragment = (NewsChildFragment) fragmentList.get(selectedIndex);
+                currentFragment.setPage(1);
                 currentFragment.refreshData();
                 smartRefreshLayout.finishRefresh();//传入false表示刷新失败
                 Toast.makeText(mContext, "刷新成功", Toast.LENGTH_SHORT).show();
@@ -155,6 +157,8 @@ public class NewsFragment extends Fragment {
         smartRefreshLayout.setOnLoadMoreListener(new OnLoadMoreListener() {
             @Override
             public void onLoadMore(RefreshLayout smartRefreshLayout) {
+                NewsChildFragment currentFragment = (NewsChildFragment) fragmentList.get(selectedIndex);
+                currentFragment.loadMoreData();
                 smartRefreshLayout.finishLoadMore();//传入false表示加载失败
             }
         });

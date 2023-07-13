@@ -75,7 +75,7 @@ public class NewsChildFragment extends Fragment {
     private MyBannerAdapter myBannerAdapter;
     //mContext
     private Context mContext;
-
+    private List<MultipleItemBean> data;
     //  主界面四选项下标
     private int index;
     private String url;
@@ -91,6 +91,10 @@ public class NewsChildFragment extends Fragment {
         this.tabType = tabType;
         this.url = url;
         this.index = index;
+        this.page = page;
+    }
+
+    public void setPage(int page) {
         this.page = page;
     }
 
@@ -118,7 +122,7 @@ public class NewsChildFragment extends Fragment {
         //初始化Banner
         initBanner();
         //初始化数据
-        initListData();
+        initListData(false);
         return view;
     }
 
@@ -224,7 +228,11 @@ public class NewsChildFragment extends Fragment {
     }
 
     public void refreshData(){
-        initListData();
+        initListData(false);
+    }
+    public void loadMoreData(){
+        page++;
+        initListData(true);
     }
 
     /**
@@ -232,13 +240,13 @@ public class NewsChildFragment extends Fragment {
      *
      * @return
      */
-    private List<MultipleItemBean> initListData() {
-        List<MultipleItemBean> data = new ArrayList<>();
+    private List<MultipleItemBean> initListData(boolean isLoad) {
+        if (!isLoad)data = new ArrayList<>();
         if (!preferences.contains("token")) return data;
         String token = preferences.getString("token","");
         HashMap map = new HashMap();
-        map.put("page","0");
-        map.put("pageSize","50");
+        map.put("page",String.valueOf(page));
+        map.put("pageSize","15");
         map.put(headers[index]+"Program",this.tabType);
         MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(url, new JSONObject(map),
                 new Response.Listener() {
@@ -255,6 +263,10 @@ public class NewsChildFragment extends Fragment {
                                 // 从JSONObject中获取"data"字段对应的JSONArray
                                 JSONArray dataArray = jdata.getJSONArray("records");
                                 // 遍历JSONArray并解析每个对象
+                                if (dataArray.length()==0) {
+                                    Toast.makeText(mContext, "没有更多数据了", Toast.LENGTH_SHORT).show();
+                                    return;
+                                }
                                 for (int i = 0; i < dataArray.length(); i++) {
                                     JSONObject dataObject = dataArray.getJSONObject(i);
                                     MultipleItemBean multipleItemBean = new MultipleItemBean();
