@@ -46,6 +46,7 @@ import com.google.android.material.tabs.TabLayout;
 import com.youth.banner.Banner;
 import com.youth.banner.config.IndicatorConfig;
 import com.youth.banner.indicator.CircleIndicator;
+import com.youth.banner.listener.OnBannerListener;
 import com.youth.banner.listener.OnPageChangeListener;
 
 import org.json.JSONArray;
@@ -145,12 +146,10 @@ public class NewsChildFragment extends Fragment {
             }
         });
 
-
         //条目点击事件，查看具体信息
         providerAdapter.setOnItemClickListener(new OnItemClickListener() {
             @Override
             public void onItemClick(@NonNull BaseQuickAdapter<?, ?> adapter, @NonNull View view, int position) {
-                Log.d("RVA", "TextViewHolderListener :" );
                 MultipleItemBean oneMultipleItemBean = dataList.get(position);
                 String html = oneMultipleItemBean.getLink();
                 String name = oneMultipleItemBean.getId();
@@ -212,6 +211,34 @@ public class NewsChildFragment extends Fragment {
             @Override
             public void onPageScrollStateChanged(int state) {
 
+            }
+        });
+        banner.setOnBannerListener(new OnBannerListener() {
+            @Override
+            public void OnBannerClick(Object data, int position) {
+                MultipleItemBean oneMultipleItemBean = (MultipleItemBean) data;
+                String html = oneMultipleItemBean.getLink();
+                String name = oneMultipleItemBean.getId();
+                Log.i("RVA", html);
+                Intent i = new Intent();
+                switch (index){
+                    case 0:
+                        i = new Intent(mContext, NewsDisplayActivity.class);
+                        break;
+                    case 1:
+                        i = new Intent(mContext, VideoDisplayActivity.class);
+                        break;
+                    case 2:
+                        i = new Intent(mContext, AudioPlayActivity.class);
+                        break;
+                    case 3:
+                        i = new Intent(mContext, InformationDisplayActivity.class);
+                        i.putExtra("downloadEnable",oneMultipleItemBean.isEnabled());
+                        break;
+                };
+                i.putExtra("LINK", html);
+                i.putExtra("NAME",name);
+                mContext.startActivity(i);
             }
         });
     }
