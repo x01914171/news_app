@@ -34,6 +34,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.logging.Logger;
@@ -142,11 +143,12 @@ public class StartAnimationActivity extends AppCompatActivity {
         }
     }
     private void getTabname(){
-        MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(request(0,"sys_tab_art"));
-        MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(request(1,"sys_tab_video"));
-        MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(request(2,"sys_tab_news"));
-        MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(request(3,"sys_tab_audio"));
-
+        String[] tabs = new String[]{"sys_tab_art","sys_tab_video","sys_tab_news","sys_tab_audio"};
+        Arrays.stream(tabs).forEach(tab -> {
+            MySingleton.getInstance(mContext.getApplicationContext())
+                    .getRequestQueue()
+                    .add(request(Arrays.asList(tabs).indexOf(tab), tab));
+        });
     }
 
     private JsonObjectRequest request(int index,String type){
@@ -198,15 +200,6 @@ public class StartAnimationActivity extends AppCompatActivity {
                 Toast.makeText(mContext, "网络出错", Toast.LENGTH_SHORT).show();
                 Log.i("网络出错",error.toString());
             }
-        }){
-            @Override
-            public Map<String, String> getHeaders() throws AuthFailureError {
-                Map<String, String> headers = new HashMap<>();
-                sharedPreferences = mContext.getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
-                if (!sharedPreferences.contains("token")) return super.getHeaders();
-                headers.put("token", sharedPreferences.getString("token",""));
-                return headers;
-            }
-        };
+        });
     }
 }

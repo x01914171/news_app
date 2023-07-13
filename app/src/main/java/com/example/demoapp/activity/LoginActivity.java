@@ -66,8 +66,8 @@ public class LoginActivity extends AppCompatActivity {
         btn_login = findViewById(R.id.btn_login);
         user_name = findViewById(R.id.user_name);
         user_password = findViewById(R.id.user_password);
-        user_name.setText("Admin");
-        user_password.setText("123");
+        user_name.setText("Admin1");
+        user_password.setText("1");
         //点击事件
         btn_login.setOnClickListener(new View.OnClickListener() {
             @Override
