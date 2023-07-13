@@ -58,7 +58,7 @@ public class LoginActivity extends AppCompatActivity {
         ActionBar bar = getSupportActionBar();
         if (bar != null) {
             bar.setTitle("登录");
-            bar.setDisplayHomeAsUpEnabled(true);
+//            bar.setDisplayHomeAsUpEnabled(true);
             bar.setHomeButtonEnabled(true);
         }
         //绑定视图
@@ -133,17 +133,17 @@ public class LoginActivity extends AppCompatActivity {
             }
         });
     }
-
-    @Override
-    public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (keyCode==KeyEvent.KEYCODE_BACK && event.getRepeatCount() == 0) {
-            Intent intent=new Intent();
-            intent.setClass(LoginActivity.this, MainActivity.class);
-            startActivity(intent);
-            LoginActivity.this.finish();
-        }
-        return false;
-    }
+//
+//    @Override
+//    public boolean onKeyDown(int keyCode, KeyEvent event) {
+//        if (keyCode==KeyEvent.KEYCODE_BACK && event.getRepeatCount() == 0) {
+//            Intent intent=new Intent();
+//            intent.setClass(LoginActivity.this, MainActivity.class);
+//            startActivity(intent);
+//            LoginActivity.this.finish();
+//        }
+//        return false;
+//    }
 
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         // reg销毁时候传回数据
