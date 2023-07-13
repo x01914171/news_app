@@ -17,7 +17,8 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:paddingTop="15dp">
+        android:paddingTop="15dp"
+        >
 
         <RelativeLayout
             android:layout_width="match_parent"
@@ -79,10 +80,12 @@
                 android:layout_alignParentEnd="true">
 
                 <TextView
+                    android:id="@+id/nickname"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="5dp"
                     android:text="wxb"
+                    android:textColor="@color/HomeBlue"
                     android:textSize="16sp" />
 
                 <ImageView
@@ -114,9 +117,11 @@
                 android:layout_alignParentEnd="true">
 
                 <TextView
+                    android:id="@+id/phonenumber"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="5dp"
+                    android:textColor="@color/HomeBlue"
                     android:text="wxb"
                     android:textSize="16sp" />
 
@@ -149,10 +154,12 @@
                 android:layout_alignParentEnd="true">
 
                 <TextView
+                    android:id="@+id/email"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="5dp"
                     android:text="wxb"
+                    android:textColor="@color/HomeBlue"
                     android:textSize="16sp" />
 
                 <ImageView
@@ -184,10 +191,12 @@
                 android:layout_alignParentEnd="true">
 
                 <TextView
+                    android:id="@+id/sex"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="5dp"
                     android:text="wxb"
+                    android:textColor="@color/HomeBlue"
                     android:textSize="16sp" />
 
                 <ImageView
@@ -219,10 +228,12 @@
                 android:layout_alignParentEnd="true">
 
                 <TextView
+                    android:id="@+id/birthday"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="5dp"
                     android:text="wxb"
+                    android:textColor="@color/HomeBlue"
                     android:textSize="16sp" />
 
                 <ImageView
