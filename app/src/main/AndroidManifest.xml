@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.example.demoapp">
+    package="com.example.demoapp" >
 
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.INTERNET" />
@@ -17,7 +17,18 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
-        android:usesCleartextTraffic="true">
+        android:usesCleartextTraffic="true" >
+        <activity
+            android:name=".activity.StartAnimationActivity"
+            android:exported="true"
+            android:theme="@style/AppTheme.Base"
+            >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
         <activity
             android:name=".activity.SearchDisplayActivity"
             android:exported="false"
@@ -45,8 +56,7 @@
         <activity
             android:name=".activity.NewsDisplayActivity"
             android:exported="false"
-            android:theme="@style/AppTheme.Base"
-            />
+            android:theme="@style/AppTheme.Base" />
         <activity
             android:name=".activity.RegisterActivity"
             android:exported="false"
@@ -62,7 +72,7 @@
             android:theme="@style/AppTheme.Base" />
         <activity
             android:name=".activity.MainActivity"
-            android:theme="@style/AppTheme.Base">
+            android:theme="@style/AppTheme.Base" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
