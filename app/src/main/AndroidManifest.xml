@@ -20,7 +20,6 @@
         android:usesCleartextTraffic="true" >
         <activity
             android:name=".activity.StartAnimationActivity"
-            android:exported="true"
             android:theme="@style/AppTheme.Base"
             >
             <intent-filter>
@@ -72,6 +71,7 @@
             android:theme="@style/AppTheme.Base" />
         <activity
             android:name=".activity.MainActivity"
+            android:exported="false"
             android:theme="@style/AppTheme.Base" >
         </activity>
 

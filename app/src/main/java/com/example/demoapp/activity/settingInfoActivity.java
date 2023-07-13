@@ -5,6 +5,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.MenuItem;
@@ -43,6 +44,9 @@ public class settingInfoActivity extends AppCompatActivity {
                     editor.clear();
                     editor.apply();
                     Toast.makeText(mContext, "退出成功", Toast.LENGTH_SHORT).show();
+                    Intent info = new Intent();
+                    info.setClass(mContext, LoginActivity.class);
+                    startActivity(info);
                     finish();
                 }else {
                     Toast.makeText(mContext, "退出失败", Toast.LENGTH_SHORT).show();

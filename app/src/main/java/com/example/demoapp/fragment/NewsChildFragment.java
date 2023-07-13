@@ -113,6 +113,10 @@ public class NewsChildFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_news_child, container, false);
         //绑定视图
         initView(view);
+        //初始化RecycleView
+        initRecycleView();
+        //初始化Banner
+        initBanner();
         //初始化数据
         initListData();
         return view;
@@ -207,6 +211,7 @@ public class NewsChildFragment extends Fragment {
             }
         });
     }
+
     public void refreshData(List<MultipleItemBean> data, List<MultipleItemBean> bannerData) {
         //Banner数据刷新
         bannerList.clear();
@@ -217,6 +222,11 @@ public class NewsChildFragment extends Fragment {
         dataList.addAll(bannerData);
         providerAdapter.notifyDataSetChanged();
     }
+
+    public void refreshData(){
+        initListData();
+    }
+
     /**
      * 获取数据
      *
@@ -263,10 +273,6 @@ public class NewsChildFragment extends Fragment {
                                     data.add(multipleItemBean);
                                     Log.d("data", multipleItemBean.toString());
                                 }
-                                //初始化RecycleView
-                                initRecycleView();
-                                //初始化Banner
-                                initBanner();
                                 refreshData(data, data);
                             }
                         } catch (Exception e) {

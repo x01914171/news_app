@@ -100,6 +100,9 @@ public class LoginActivity extends AppCompatActivity {
                                     editor.putString("user",new Gson().toJson(user));
                                     editor.putString("token",user.getToken());
                                     editor.apply();
+                                    Intent info = new Intent();
+                                    info.setClass(mContext, MainActivity.class);
+                                    startActivity(info);
                                     finish();
                                 }else{
                                     Toast.makeText(mContext, "登录失败，请检查用户名与密码", Toast.LENGTH_SHORT).show();

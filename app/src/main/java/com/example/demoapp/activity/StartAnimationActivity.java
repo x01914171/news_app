@@ -81,9 +81,14 @@ public class StartAnimationActivity extends AppCompatActivity {
                 // 动画被取消时的逻辑
                 //取消监听
                 MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().removeRequestFinishedListener(finishLinstener);
-                Intent info = new Intent();
-                info.setClass(mContext, MainActivity.class);
-                startActivity(info);
+                SharedPreferences preferences = mContext.getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
+                Intent activity = new Intent();
+                if(preferences.contains("username")){
+                    activity.setClass(mContext, MainActivity.class);
+                }else {
+                    activity.setClass(mContext, LoginActivity.class);
+                }
+                startActivity(activity);
                 finish();
             }
 
@@ -92,7 +97,7 @@ public class StartAnimationActivity extends AppCompatActivity {
                 // 动画重复播放时的逻辑
                 displayCount++;
                 Log.i("播放了",String.valueOf(displayCount));
-                if (requestCount >= 4 && displayCount >= 2) {
+                if (requestCount >= 4 && displayCount >= 1) {
                     animationView.cancelAnimation();
                 }
             }

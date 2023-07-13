@@ -49,6 +49,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -87,9 +88,8 @@ public class NewsFragment extends Fragment {
         super.onCreate(savedInstanceState);
         mContext = getContext();
         currentPage = 1;
-        selectedIndex=0;
+        selectedIndex = 0;
         sharedPreferences = mContext.getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
-
     }
 
     @Override
@@ -124,10 +124,12 @@ public class NewsFragment extends Fragment {
             }
 
             @Override
-            public void onTabUnselected(TabLayout.Tab tab) {}
+            public void onTabUnselected(TabLayout.Tab tab) {
+            }
 
             @Override
-            public void onTabReselected(TabLayout.Tab tab) {}
+            public void onTabReselected(TabLayout.Tab tab) {
+            }
         });
     }
 
@@ -144,9 +146,10 @@ public class NewsFragment extends Fragment {
         smartRefreshLayout.setOnRefreshListener(new OnRefreshListener() {
             @Override
             public void onRefresh(RefreshLayout smartRefreshLayout) {
-
-                Toast.makeText(mContext, "刷新成功", Toast.LENGTH_SHORT).show();
+                NewsChildFragment currentFragment = (NewsChildFragment) fragmentList.get(selectedIndex);
+                currentFragment.refreshData();
                 smartRefreshLayout.finishRefresh();//传入false表示刷新失败
+                Toast.makeText(mContext, "刷新成功", Toast.LENGTH_SHORT).show();
             }
         });
         smartRefreshLayout.setOnLoadMoreListener(new OnLoadMoreListener() {
@@ -156,8 +159,9 @@ public class NewsFragment extends Fragment {
             }
         });
     }
-            //初始化Tab
-    private void initTab () {
+
+    //初始化Tab
+    private void initTab() {
         tabTitles = new ArrayList<>();
         Collections.addAll(tabTitles, URLs.art_tabName);
         //设置tab可以滑动
@@ -172,7 +176,7 @@ public class NewsFragment extends Fragment {
     }
 
     //初始化Fragment
-    private void initFragment () {
+    private void initFragment() {
         fragmentList = new ArrayList<>();
         for (String s : URLs.art_tabName) {
             fragmentList.add(new NewsChildFragment(URLs.article_list, s, 0, 1));
@@ -202,6 +206,5 @@ public class NewsFragment extends Fragment {
         public int getItemCount() {
             return fragmentList.size();
         }
-
     }
 }

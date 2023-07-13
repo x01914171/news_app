@@ -116,7 +116,10 @@ public class AudioFragment extends Fragment {
         // 设置下拉刷新监听器
         smartRefreshLayout.setOnRefreshListener(smartRefreshLayout -> {
             // 执行刷新操作的代码
-            smartRefreshLayout.finishRefresh();
+            NewsChildFragment currentFragment = (NewsChildFragment) fragmentList.get(selectedIndex);
+            currentFragment.refreshData();
+            smartRefreshLayout.finishRefresh();//传入false表示刷新失败
+            Toast.makeText(mContext, "刷新成功", Toast.LENGTH_SHORT).show();
         });
 
         // 设置上拉加载监听器
