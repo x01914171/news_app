@@ -1,6 +1,8 @@
 package com.example.demoapp.brvah.itemProvider;
 
+import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 import com.chad.library.adapter.base.provider.BaseItemProvider;
 import com.chad.library.adapter.base.viewholder.BaseViewHolder;
@@ -29,8 +31,18 @@ public class ArticleProvider extends BaseItemProvider<MultipleItemBean> {
     @Override
     public void convert(@NotNull BaseViewHolder baseViewHolder, MultipleItemBean multipleItemBean) {
         baseViewHolder.setText(R.id.title, multipleItemBean.getTitle());
-        baseViewHolder.setText(R.id.desc, multipleItemBean.getSubtitle());
-        baseViewHolder.setText(R.id.author, multipleItemBean.getAuthor());
+        TextView descView = baseViewHolder.getView(R.id.desc);
+        TextView authorView = baseViewHolder.getView(R.id.author);
+        String desc = multipleItemBean.getSubtitle();
+        if(desc==null||desc.equals("")){
+            descView.setVisibility(View.GONE);
+            authorView.setPadding(0,0,0,0);
+        }else{
+            descView.setVisibility(View.VISIBLE);
+            authorView.setPadding(10,0,10,0);
+            descView.setText(desc);
+        }
+        authorView.setText(multipleItemBean.getAuthor());
         baseViewHolder.setText(R.id.date, multipleItemBean.getCreateTime().split(" ")[0]);
     }
 }
