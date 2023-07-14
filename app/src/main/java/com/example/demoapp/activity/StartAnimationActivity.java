@@ -97,7 +97,7 @@ public class StartAnimationActivity extends AppCompatActivity {
                 // 动画重复播放时的逻辑
                 displayCount++;
                 Log.i("播放了",String.valueOf(displayCount));
-                if (requestCount >= 4 && displayCount >= 1) {
+                if (requestCount >= 4) {
                     animationView.cancelAnimation();
                 }
             }

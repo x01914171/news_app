@@ -52,7 +52,6 @@ import com.youth.banner.listener.OnPageChangeListener;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
