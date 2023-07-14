@@ -379,11 +379,11 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
         setIntent(intent);
     }
 
-    @Override
-    public void onBackPressed() {
-        /*这是重点*/
-        moveTaskToBack(true);
-    }
+//    @Override
+//    public void onBackPressed() {
+//        /*这是重点*/
+//        moveTaskToBack(true);
+//    }
 
     private void initWidget() {
         ExoPlayerManager.getDefault().init(this);
