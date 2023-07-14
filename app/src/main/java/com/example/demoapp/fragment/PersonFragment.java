@@ -17,6 +17,9 @@ import androidx.fragment.app.Fragment;
 
 import com.example.demoapp.R;
 import com.example.demoapp.activity.LoginActivity;
+import com.example.demoapp.activity.MyCollectionActivity;
+import com.example.demoapp.activity.MyHistoryActivity;
+import com.example.demoapp.activity.NewsDisplayActivity;
 import com.example.demoapp.activity.PersonInfoActivity;
 import com.example.demoapp.activity.settingInfoActivity;
 
@@ -46,6 +49,8 @@ public class PersonFragment extends Fragment {
     private ImageButton setting;
     private LinearLayout info;
     private TextView user_name;
+    private LinearLayout mycollect;
+    private LinearLayout history;
     // 信息传递
     private SharedPreferences preferences;
     private View view;
@@ -97,8 +102,23 @@ public class PersonFragment extends Fragment {
         info = view.findViewById(R.id.info);
         // 刷新用户信息
         user_name=view.findViewById(R.id.user_name);
+        mycollect = view.findViewById(R.id.mycollect);
+        history = view.findViewById(R.id.history);
         // 获取用户信息
         changeLoginInfo();
+
+        mycollect.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(getContext(), MyCollectionActivity.class));
+            }
+        });
+        history.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(getContext(), MyHistoryActivity.class));
+            }
+        });
         return view;
     }
 

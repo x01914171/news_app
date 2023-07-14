@@ -11,11 +11,14 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class MultipleItemBean implements MultiItemEntity {
-    public static final int TYPE_ARTICLE = 1;
+//    点赞类型(0是文章，1是资讯，2是视频，3是音频)
+
+    public static final int TYPE_ARTICLE = 0;
+    public static final int TYPE_INFORMATION = 1;
     public static final int TYPE_VIDEO = 2;
     public static final int TYPE_AUDIO = 3;
-    public static final int TYPE_INFORMATION = 4;
-    public static final int TYPE_BANNER = 5;
+
+
 
 
     public void setType(int type) {

@@ -30,15 +30,18 @@ import android.webkit.WebViewClient;
 import android.widget.AbsListView;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.android.volley.AuthFailureError;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.example.demoapp.R;
 import com.example.demoapp.bean.Res;
+import com.example.demoapp.bean.User;
 import com.example.demoapp.bean.util.HttpServer;
 import com.example.demoapp.bean.util.JSONParser;
 import com.example.demoapp.config.URLs;
@@ -82,14 +85,22 @@ import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 
+import butterknife.BindView;
+import butterknife.ButterKnife;
+
 public class VideoDisplayActivity extends AppCompatActivity {
 //    private SystemBarTintManager tintManager;
+private boolean isLike;
+    private User user;
     private Context context;
     private PlayerView playerView;
     private SimpleExoPlayer player;
     private String link;
     private String uuid;
-
+    @BindView(R.id.like)
+    ImageButton like;
+    @BindView(R.id.collect)
+    ImageButton collect;
     private SimpleCache cache;
 
     //comment
@@ -198,7 +209,7 @@ public class VideoDisplayActivity extends AppCompatActivity {
         initWindow();
         setContentView(R.layout.activity_videos_display);
         context = this;
-
+        ButterKnife.bind(this);// bindview
         // comment
         gson = new Gson();
         editor = findViewById(R.id.reply_editor);
@@ -206,11 +217,7 @@ public class VideoDisplayActivity extends AppCompatActivity {
         //用户信息
         //获取用户信息
         preferences = getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
-        if(preferences.contains("username")){
-            button.setEnabled(true);
-        }else {
-            button.setEnabled(false);
-        }
+        user = new Gson().fromJson(preferences.getString("user",""), User.class);
 
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -271,7 +278,7 @@ public class VideoDisplayActivity extends AppCompatActivity {
 
         DataSource.Factory dataSourceFactory = new DefaultDataSourceFactory(context, Util.getUserAgent(context, "DemoApp"));
         // 创建一个 HlsMediaSource，传入 m3u8 的 URL
-        HlsMediaSource mediaSource = new HlsMediaSource.Factory(dataSourceFactory).createMediaSource(Uri.parse("https://mooc2vod.stu.126.net/nos/hls/2020/04/06/1216402421_beb258e5a69d4db983784577fb7abca5_sd.m3u8?ak=7909bff134372bffca53cdc2c17adc27a4c38c6336120510aea1ae1790819de8d94949db467cb6edafe4d0eefb675786016c88189f39fe8d81967cee5eb92d7d3059f726dc7bb86b92adbc3d5b34b1326a0e2dca50c43dff4be25d6b9b59bff6623591d5e74d0640a136e4a4f0e4eb71"));
+        HlsMediaSource mediaSource = new HlsMediaSource.Factory(dataSourceFactory).createMediaSource(Uri.parse(link));
         // 开始加载媒体并准备播放器
         player.prepare(mediaSource);
         player.setPlayWhenReady(true);
@@ -340,13 +347,28 @@ public class VideoDisplayActivity extends AppCompatActivity {
                 .buildCallback();
         load(IP + "?uuid="+uuid, 1);
 
-
+        // 点赞
+        like.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                addlike();
+            }
+        });
+//        收藏
+        collect.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                addcollect();
+            }
+        });
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        link = "https://mooc2vod.stu.126.net/nos/hls/2020/04/06/1216402421_beb258e5a69d4db983784577fb7abca5_sd.m3u8?ak=7909bff134372bffca53cdc2c17adc27a4c38c6336120510aea1ae1790819de8d94949db467cb6edafe4d0eefb675786016c88189f39fe8d81967cee5eb92d7d3059f726dc7bb86b92adbc3d5b34b1326a0e2dca50c43dff4be25d6b9b59bff6623591d5e74d0640a136e4a4f0e4eb71" ;
+        link = "https://mooc2vod.stu.126.net/nos/hls/2020/04/06/1216402421_beb258e5a69d4db983784577fb7abca5_sd.m3" +
+                "u8?ak=7909bff134372bffca53cdc2c17adc27a4c38c6336120510aea1ae1790819de8d94949db467cb6edafe4d0eefb675786016c88189f39fe8d81967cee5eb92d7d3" +
+                "059f726dc7bb86b92adbc3d5b34b1326a0e2dca50c43dff4be25d6b9b59bff6623591d5e74d0640a136e4a4f0e4eb71" ;
 
         // 创建一个默认的Cache实例
         cache = MySingleton.getCache(context);
@@ -414,6 +436,91 @@ public class VideoDisplayActivity extends AppCompatActivity {
                 return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+    //添加收藏
+    private void addcollect(){
+        HashMap map = new HashMap();
+        map.put("collectTopicid",uuid);
+        map.put("collectUserid",user.getUserId());
+        MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.add_collect, new JSONObject(map),
+                new Response.Listener() {
+                    @Override
+                    public void onResponse(Object response) {
+                        try {
+                            JSONObject jsonObject = new JSONObject(response.toString());
+                            int code = jsonObject.getInt("code");
+                            if (code == 200) {
+                                if (!isLike) {
+                                    Toast.makeText(context, "收藏成功", Toast.LENGTH_SHORT).show();
+                                    //修改颜色
+                                } else {
+                                    Toast.makeText(context, "取消收藏成功", Toast.LENGTH_SHORT).show();
+                                    //修改颜色
+                                }
+                                isLike=!isLike;
+                            }
+                        } catch (Exception e) {
+                            Log.i("出现错误",e.toString());
+                            e.printStackTrace();
+                        }
+                    }
+                }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError error) {
+                Toast.makeText(context, "网络出错", Toast.LENGTH_SHORT).show();
+            }
+        }){
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("token", user.getToken());
+                return headers;
+            }
+        });
+    }
+    // 点赞
+    private void addlike(){
+        HashMap map = new HashMap();
+        map.put("status",!isLike);
+        map.put("topicId",uuid);
+        map.put("userId",user.getUserId());
+        MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.add_like, new JSONObject(map),
+                new Response.Listener() {
+                    @Override
+                    public void onResponse(Object response) {
+                        try {
+                            JSONObject jsonObject = new JSONObject(response.toString());
+                            int code = jsonObject.getInt("code");
+                            if (code == 200) {
+                                if (!isLike) {
+                                    Toast.makeText(context, "点赞成功", Toast.LENGTH_SHORT).show();
+                                    //修改颜色
+                                }
+                                else {
+                                    Toast.makeText(context, "取消点赞成功", Toast.LENGTH_SHORT).show();
+                                    //修改颜色
+                                }
+                                isLike=!isLike;
+
+                            }
+                        } catch (Exception e) {
+                            Log.i("出现错误",e.toString());
+                            e.printStackTrace();
+                        }
+                    }
+                }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError error) {
+                Toast.makeText(context, "网络出错", Toast.LENGTH_SHORT).show();
+            }
+        }){
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("token", user.getToken());
+                return headers;
+            }
+        });
     }
 
 

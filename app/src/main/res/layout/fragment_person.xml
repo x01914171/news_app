@@ -132,6 +132,7 @@
                 </LinearLayout>
                 <!--收藏-->
                 <LinearLayout
+                    android:id="@+id/mycollect"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -154,6 +155,7 @@
                 </LinearLayout>
                 <!--历史记录-->
                 <LinearLayout
+                    android:id="@+id/history"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"

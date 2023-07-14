@@ -15,6 +15,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
@@ -41,10 +42,12 @@ import android.widget.AbsListView;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.FrameLayout;
 
+import com.android.volley.AuthFailureError;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
@@ -56,7 +59,9 @@ import com.bumptech.glide.request.target.Target;
 import com.bumptech.glide.request.transition.Transition;
 import com.example.demoapp.R;
 import com.example.demoapp.bean.Res;
+import com.example.demoapp.bean.User;
 import com.example.demoapp.bean.util.GlideImageGetter;
+import com.example.demoapp.brvah.bean.MultipleItemBean;
 import com.example.demoapp.config.URLs;
 import com.example.demoapp.bean.util.HttpServer;
 import com.example.demoapp.bean.util.JSONParser;
@@ -72,6 +77,7 @@ import com.jidcoo.android.widget.commentview.callback.OnScrollCallback;
 import com.jidcoo.android.widget.commentview.defaults.DefaultCommentModel;
 import com.jidcoo.android.widget.commentview.defaults.DefaultViewStyleConfigurator;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.InputStream;
 import java.net.URL;
@@ -84,6 +90,7 @@ import butterknife.Unbinder;
 
 public class NewsDisplayActivity extends AppCompatActivity {
 //    private SystemBarTintManager tintManager;
+    private User user;
     private Context context;
     @BindView(R.id.content)
     TextView content;
@@ -101,7 +108,12 @@ public class NewsDisplayActivity extends AppCompatActivity {
     @BindView(R.id.sendReply)
     Button button;
 
+    @BindView(R.id.like)
+    ImageButton like;
+    @BindView(R.id.collect)
+    ImageButton collect;
 
+    private boolean isLike;
 
     private boolean isReply = false;
     private boolean isChildReply = false;
@@ -204,7 +216,7 @@ public class NewsDisplayActivity extends AppCompatActivity {
         context = this;
         //获取用户信息
         preferences = getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
-
+        user = new Gson().fromJson(preferences.getString("user",""), User.class);
 //        if(preferences.contains("username")){
 //            button.setEnabled(true);
 //        }else {
@@ -294,6 +306,21 @@ public class NewsDisplayActivity extends AppCompatActivity {
                 .buildCallback();
         load(IP + "?uuid="+uuid, 1);
 
+        // 点赞
+        like.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                addlike();
+            }
+        });
+//        收藏
+        collect.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                addcollect();
+            }
+        });
+
     }
 
 
@@ -310,12 +337,6 @@ public class NewsDisplayActivity extends AppCompatActivity {
         }
     }
 
-//    @Override
-//    public boolean onCreateOptionsMenu(Menu menu) {
-////        // Inflate the menu; this adds items to the action bar if it is present.
-////        getMenuInflater().inflate(R.menu.menu_news_details, menu);
-////        return true;
-//    }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
@@ -326,7 +347,91 @@ public class NewsDisplayActivity extends AppCompatActivity {
         }
         return super.onOptionsItemSelected(item);
     }
+    private void addcollect(){
+        HashMap map = new HashMap();
+        map.put("collectTopicid",uuid);
+        map.put("collectUserid",user.getUserId());
+        MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.add_collect, new JSONObject(map),
+                new Response.Listener() {
+                    @Override
+                    public void onResponse(Object response) {
+                        try {
+                            JSONObject jsonObject = new JSONObject(response.toString());
+                            int code = jsonObject.getInt("code");
+                            if (code == 200) {
+                                if (!isLike) {
+                                    Toast.makeText(context, "收藏成功", Toast.LENGTH_SHORT).show();
+                                    //修改颜色
+                                }
+                                else {
+                                    Toast.makeText(context, "取消收藏成功", Toast.LENGTH_SHORT).show();
+                                    //修改颜色
+                                }
+                                isLike=!isLike;
 
+                            }
+                        } catch (Exception e) {
+                            Log.i("出现错误",e.toString());
+                            e.printStackTrace();
+                        }
+                    }
+                }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError error) {
+                Toast.makeText(context, "网络出错", Toast.LENGTH_SHORT).show();
+            }
+        }){
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("token", user.getToken());
+                return headers;
+            }
+        });
+    }
+    private void addlike(){
+        HashMap map = new HashMap();
+        map.put("status",!isLike);
+        map.put("topicId",uuid);
+        map.put("userId",user.getUserId());
+            MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.add_like, new JSONObject(map),
+                new Response.Listener() {
+                    @Override
+                    public void onResponse(Object response) {
+                        try {
+                            JSONObject jsonObject = new JSONObject(response.toString());
+                            int code = jsonObject.getInt("code");
+                            if (code == 200) {
+                                if (!isLike) {
+                                    Toast.makeText(context, "点赞成功", Toast.LENGTH_SHORT).show();
+                                    //修改颜色
+                                }
+                                else {
+                                    Toast.makeText(context, "取消点赞成功", Toast.LENGTH_SHORT).show();
+                                    //修改颜色
+                                }
+                                isLike=!isLike;
+
+                            }
+                        } catch (Exception e) {
+                            Log.i("出现错误",e.toString());
+                            e.printStackTrace();
+                        }
+                    }
+                }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError error) {
+                Toast.makeText(context, "网络出错", Toast.LENGTH_SHORT).show();
+            }
+        }){
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("token", user.getToken());
+                return headers;
+            }
+        });
+    }
 
     // 回调类
     /**

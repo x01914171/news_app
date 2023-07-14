@@ -30,16 +30,19 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.AbsListView;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.android.volley.AuthFailureError;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.example.demoapp.R;
 import com.example.demoapp.bean.Res;
+import com.example.demoapp.bean.User;
 import com.example.demoapp.bean.util.HttpServer;
 import com.example.demoapp.bean.util.JSONParser;
 import com.example.demoapp.config.URLs;
@@ -93,6 +96,8 @@ import butterknife.Unbinder;
 
 public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerService.OnProgressLis {
     //    private SystemBarTintManager tintManager;
+    private boolean isLike;
+    private User user;
     private Context context;
     private String link;
     private String uuid;
@@ -103,7 +108,10 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
     private boolean isChildReply = false;
     private int cp, rp;
     private long fid, pid;
-
+    @BindView(R.id.like)
+    ImageButton like;
+    @BindView(R.id.collect)
+    ImageButton collect;
     @BindView(R.id.myCommentView)
     CommentView commentView;
     @BindView(R.id.reply_editor)
@@ -238,12 +246,7 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
         //用户信息
         //获取用户信息
         preferences = getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
-        if(preferences.contains("username")){
-            button.setEnabled(true);
-        }else {
-            button.setEnabled(false);
-        }
-
+        user = gson.fromJson(preferences.getString("user",""), User.class);
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         ActionBar bar = getSupportActionBar();
@@ -323,7 +326,20 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
                 .buildCallback();
         load(IP + "?uuid="+uuid, 1);
 
-
+        // 点赞
+        like.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                addlike();
+            }
+        });
+//        收藏
+        collect.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                addcollect();
+            }
+        });
     }
 
     @Override
@@ -368,6 +384,91 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
                 return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+    private void addcollect(){
+        HashMap map = new HashMap();
+        map.put("collectTopicid",uuid);
+        map.put("collectUserid",user.getUserId());
+        MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.add_collect, new JSONObject(map),
+                new Response.Listener() {
+                    @Override
+                    public void onResponse(Object response) {
+                        try {
+                            JSONObject jsonObject = new JSONObject(response.toString());
+                            int code = jsonObject.getInt("code");
+                            if (code == 200) {
+                                if (!isLike) {
+                                    Toast.makeText(context, "收藏成功", Toast.LENGTH_SHORT).show();
+                                    //修改颜色
+                                }
+                                else {
+                                    Toast.makeText(context, "取消收藏成功", Toast.LENGTH_SHORT).show();
+                                    //修改颜色
+                                }
+                                isLike=!isLike;
+
+                            }
+                        } catch (Exception e) {
+                            Log.i("出现错误",e.toString());
+                            e.printStackTrace();
+                        }
+                    }
+                }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError error) {
+                Toast.makeText(context, "网络出错", Toast.LENGTH_SHORT).show();
+            }
+        }){
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("token", user.getToken());
+                return headers;
+            }
+        });
+    }
+    private void addlike(){
+        HashMap map = new HashMap();
+        map.put("status",!isLike);
+        map.put("topicId",uuid);
+        map.put("userId",user.getUserId());
+        MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.add_like, new JSONObject(map),
+                new Response.Listener() {
+                    @Override
+                    public void onResponse(Object response) {
+                        try {
+                            JSONObject jsonObject = new JSONObject(response.toString());
+                            int code = jsonObject.getInt("code");
+                            if (code == 200) {
+                                if (!isLike) {
+                                    Toast.makeText(context, "点赞成功", Toast.LENGTH_SHORT).show();
+                                    //修改颜色
+                                }
+                                else {
+                                    Toast.makeText(context, "取消点赞成功", Toast.LENGTH_SHORT).show();
+                                    //修改颜色
+                                }
+                                isLike=!isLike;
+
+                            }
+                        } catch (Exception e) {
+                            Log.i("出现错误",e.toString());
+                            e.printStackTrace();
+                        }
+                    }
+                }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError error) {
+                Toast.makeText(context, "网络出错", Toast.LENGTH_SHORT).show();
+            }
+        }){
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("token", user.getToken());
+                return headers;
+            }
+        });
     }
 
 

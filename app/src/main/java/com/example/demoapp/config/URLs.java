@@ -51,6 +51,15 @@ public class URLs {
     // 获取栏目信息
     public static String getsysDictData = host+"/sysDictData/list";
 
+    //点赞
+    public static String add_like = host+"/like/addLike";
+    //点赞列表
+    public static String like_list = host+"/like/list";
+    //收藏
+    public static String add_collect = host+"/collect/addCollect";
+    //收藏列表
+    public static String collect_list = host+"/collect/list";
+
     // 评论内容
     public static String getCommentsByUuid = "comment/getCommentsByUuid";
     // 添加评论

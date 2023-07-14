@@ -19,9 +19,16 @@
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="true" >
         <activity
+            android:name=".activity.MyHistoryActivity"
+            android:exported="false"
+            android:theme="@style/AppTheme.Base"/>
+        <activity
+            android:name=".activity.MyCollectionActivity"
+            android:exported="false"
+            android:theme="@style/AppTheme.Base"/>
+        <activity
             android:name=".activity.StartAnimationActivity"
-            android:theme="@style/AppTheme.Base"
-            >
+            android:theme="@style/AppTheme.Base" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -72,8 +79,7 @@
         <activity
             android:name=".activity.MainActivity"
             android:exported="false"
-            android:theme="@style/AppTheme.Base" >
-        </activity>
+            android:theme="@style/AppTheme.Base" />
 
         <service android:name=".myplayer.ExoPlayerService" />
     </application>

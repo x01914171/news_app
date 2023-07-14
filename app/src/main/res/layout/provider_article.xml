@@ -28,6 +28,18 @@
                 android:ellipsize="end"
                 android:maxLines="2"
                 android:textColor="#000000" />
+            <TextView
+                android:id="@+id/likecount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentRight="true"
+                android:text="点赞数"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:layout_below="@+id/title"
+                android:textColor="#787575"
+                android:textSize="12sp"
+                />
 
             <LinearLayout
                 android:layout_width="match_parent"
