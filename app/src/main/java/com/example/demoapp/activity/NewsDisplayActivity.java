@@ -217,13 +217,6 @@ public class NewsDisplayActivity extends AppCompatActivity {
         //获取用户信息
         preferences = getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
         user = new Gson().fromJson(preferences.getString("user",""), User.class);
-//        if(preferences.contains("username")){
-//            button.setEnabled(true);
-//        }else {
-//            button.setEnabled(false);
-//        }
-
-
 
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);

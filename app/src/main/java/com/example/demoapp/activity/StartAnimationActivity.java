@@ -137,6 +137,8 @@ public class StartAnimationActivity extends AppCompatActivity {
                                 editor.putString("token",user.getToken());
                                 editor.apply();
                                 Toast.makeText(mContext, "欢迎你,"+user.getNickName(), Toast.LENGTH_SHORT).show();
+                            }else{
+                                Toast.makeText(mContext, "系统出错，请联系后台管理员", Toast.LENGTH_SHORT).show();
                             }
                         }
                     }, new Response.ErrorListener() {
