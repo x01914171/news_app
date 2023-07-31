@@ -150,7 +150,6 @@ public class RegisterActivity extends AppCompatActivity {
                                     Toast.makeText(mContext, "注册失败", Toast.LENGTH_SHORT).show();
                                     // 清空密码
                                     user_password.setText("");
-
                                 }
                             }
                         }, new Response.ErrorListener() {

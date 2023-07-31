@@ -1,20 +1,9 @@
 package com.example.demoapp.brvah.adapter;
 
-import static android.content.ContentValues.TAG;
-
 import android.content.Context;
-import android.content.Intent;
-import android.util.Log;
-import android.view.View;
-import android.widget.Toast;
-
-import androidx.annotation.NonNull;
 
 import com.chad.library.adapter.base.BaseProviderMultiAdapter;
-import com.chad.library.adapter.base.BaseQuickAdapter;
-import com.chad.library.adapter.base.listener.OnItemClickListener;
 import com.chad.library.adapter.base.provider.BaseItemProvider;
-import com.example.demoapp.activity.NewsDisplayActivity;
 import com.example.demoapp.brvah.bean.MultipleItemBean;
 import com.example.demoapp.brvah.itemProvider.ArticleProvider;
 import com.example.demoapp.brvah.itemProvider.VideoProvider;

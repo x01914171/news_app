@@ -1,12 +1,9 @@
 package com.example.demoapp.fragment;
 
-import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.graphics.Color;
 import android.os.Bundle;
 
-import androidx.annotation.ColorRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -16,28 +13,15 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.widget.ViewPager2;
 
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.TextView;
 import android.widget.Toast;
 
-import com.android.volley.AuthFailureError;
-import com.android.volley.Response;
-import com.android.volley.VolleyError;
-import com.android.volley.toolbox.JsonObjectRequest;
-import com.chad.library.adapter.base.listener.GridSpanSizeLookup;
 import com.example.demoapp.R;
-import com.example.demoapp.brvah.adapter.MyBannerAdapter;
-import com.example.demoapp.brvah.adapter.ProviderAdapter;
-import com.example.demoapp.brvah.bean.MultipleItemBean;
 import com.example.demoapp.config.URLs;
-import com.example.demoapp.factory.RequestSingletonFactory;
-import com.example.demoapp.vollley.MySingleton;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
-import com.scwang.smart.refresh.footer.ClassicsFooter;
 import com.scwang.smart.refresh.header.MaterialHeader;
 import com.scwang.smart.refresh.layout.SmartRefreshLayout;
 import com.scwang.smart.refresh.layout.api.RefreshLayout;
@@ -45,18 +29,12 @@ import com.scwang.smart.refresh.layout.listener.OnLoadMoreListener;
 import com.scwang.smart.refresh.layout.listener.OnRefreshListener;
 
 
-import org.json.JSONArray;
-import org.json.JSONObject;
-
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 
-public class NewsFragment extends Fragment {
+public class DocumentsFragment extends Fragment {
 
 
     //mContext
@@ -76,11 +54,11 @@ public class NewsFragment extends Fragment {
 
     public static final String INTENT_INT_INDEX = "intent_int_index";
 
-    public NewsFragment() {
+    public DocumentsFragment() {
     }
 
-    public static NewsFragment newInstance() {
-        return new NewsFragment();
+    public static DocumentsFragment newInstance() {
+        return new DocumentsFragment();
     }
 
     @Override
@@ -147,7 +125,7 @@ public class NewsFragment extends Fragment {
         smartRefreshLayout.setOnRefreshListener(new OnRefreshListener() {
             @Override
             public void onRefresh(RefreshLayout smartRefreshLayout) {
-                NewsChildFragment currentFragment = (NewsChildFragment) fragmentList.get(selectedIndex);
+                ChildFragment currentFragment = (ChildFragment) fragmentList.get(selectedIndex);
                 currentFragment.setPage(1);
                 currentFragment.refreshData();
                 smartRefreshLayout.finishRefresh();//传入false表示刷新失败
@@ -157,7 +135,7 @@ public class NewsFragment extends Fragment {
         smartRefreshLayout.setOnLoadMoreListener(new OnLoadMoreListener() {
             @Override
             public void onLoadMore(RefreshLayout smartRefreshLayout) {
-                NewsChildFragment currentFragment = (NewsChildFragment) fragmentList.get(selectedIndex);
+                ChildFragment currentFragment = (ChildFragment) fragmentList.get(selectedIndex);
                 currentFragment.loadMoreData();
                 smartRefreshLayout.finishLoadMore();//传入false表示加载失败
             }
@@ -183,7 +161,7 @@ public class NewsFragment extends Fragment {
     private void initFragment() {
         fragmentList = new ArrayList<>();
         for (String s : URLs.art_tabName) {
-            fragmentList.add(new NewsChildFragment(URLs.article_list, s, 0, 1));
+            fragmentList.add(new ChildFragment(URLs.information_list, s, 0, 1));
             currentPage = 1;
         }
     }

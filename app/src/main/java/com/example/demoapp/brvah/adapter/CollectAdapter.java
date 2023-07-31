@@ -21,8 +21,7 @@ public class CollectAdapter extends BaseQuickAdapter<CollectItemBean, BaseViewHo
 
     @Override
     protected void convert(final BaseViewHolder helper, final CollectItemBean item) {
-        helper.setText(R.id.title,item.getTopicTitle());
-        helper.setText(R.id.author,item.getUserName());
-        helper.setText(R.id.date,item.getCreateTime().split(" ")[0]);
+        helper.setText(R.id.title,item.getTitle());
+        helper.setText(R.id.date,item.getUpdateTime().split(" ")[0]);
     }
 }

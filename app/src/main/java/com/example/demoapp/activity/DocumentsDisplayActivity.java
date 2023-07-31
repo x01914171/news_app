@@ -3,70 +3,48 @@ package com.example.demoapp.activity;
 import static com.example.demoapp.bean.util.HttpServer.IP;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.SearchView;
 import androidx.appcompat.widget.Toolbar;
-import androidx.core.text.HtmlCompat;
 
 import android.annotation.TargetApi;
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.Bitmap;
-import android.graphics.Color;
-import android.graphics.drawable.BitmapDrawable;
-import android.graphics.drawable.Drawable;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
 import android.text.Html;
-import android.text.Spannable;
-import android.text.SpannableStringBuilder;
-import android.text.Spanned;
-import android.text.style.ImageSpan;
 import android.util.Log;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MenuItem;
-import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
 import android.widget.AbsListView;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
-import android.widget.FrameLayout;
 
 import com.android.volley.AuthFailureError;
+import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
-import com.bumptech.glide.Glide;
-import com.bumptech.glide.RequestBuilder;
-import com.bumptech.glide.request.RequestOptions;
-import com.bumptech.glide.request.target.SimpleTarget;
-import com.bumptech.glide.request.target.Target;
-import com.bumptech.glide.request.transition.Transition;
 import com.example.demoapp.R;
 import com.example.demoapp.bean.Res;
 import com.example.demoapp.bean.User;
 import com.example.demoapp.bean.util.GlideImageGetter;
-import com.example.demoapp.brvah.bean.MultipleItemBean;
 import com.example.demoapp.config.URLs;
 import com.example.demoapp.bean.util.HttpServer;
 import com.example.demoapp.bean.util.JSONParser;
 import com.example.demoapp.vollley.MySingleton;
-import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.Gson;
 import com.jidcoo.android.widget.commentview.CommentView;
 import com.jidcoo.android.widget.commentview.callback.OnCommentLoadMoreCallback;
@@ -79,16 +57,14 @@ import com.jidcoo.android.widget.commentview.defaults.DefaultViewStyleConfigurat
 
 import org.json.JSONArray;
 import org.json.JSONObject;
-import java.io.InputStream;
-import java.net.URL;
+
 import java.util.HashMap;
 import java.util.Map;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
-import butterknife.Unbinder;
 
-public class NewsDisplayActivity extends AppCompatActivity {
+public class DocumentsDisplayActivity extends AppCompatActivity {
 //    private SystemBarTintManager tintManager;
     private User user;
     private Context context;
@@ -97,12 +73,13 @@ public class NewsDisplayActivity extends AppCompatActivity {
     private TextView authorAndTime;
     private String link;
     private String uuid;
-
+    @BindView(R.id.download)
+    TextView download;
     //comment
     @BindView(R.id.myCommentView)
     CommentView commentView;
     private String data;
-
+    private boolean enable;
     @BindView(R.id.reply_editor)
     EditText editor;
     @BindView(R.id.sendReply)
@@ -113,7 +90,6 @@ public class NewsDisplayActivity extends AppCompatActivity {
     @BindView(R.id.collect)
     ImageButton collect;
 
-    private boolean isLike;
 
     private boolean isReply = false;
     private boolean isChildReply = false;
@@ -122,6 +98,15 @@ public class NewsDisplayActivity extends AppCompatActivity {
     private SharedPreferences preferences;
     private DefaultCommentModel.Comment.Reply reply;
 
+    private Boolean likeStatus;
+    private Boolean collectStatus;
+    private String likeID;
+    private String collectID;
+    private boolean clikeLike = false;
+    private boolean clikeCollection= false;
+
+    private boolean isLike;
+    private boolean isCollect;
 
     /**
      * 数据处理
@@ -211,12 +196,15 @@ public class NewsDisplayActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         initWindow();
-        setContentView(R.layout.activity_news_display);
+        setContentView(R.layout.activity_documents_display);
         ButterKnife.bind(this);// bindview
         context = this;
         //获取用户信息
         preferences = getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
         user = new Gson().fromJson(preferences.getString("user",""), User.class);
+        //获取点赞收藏状态与ID
+        getLikeID();
+        getCollectID();
 
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -231,11 +219,50 @@ public class NewsDisplayActivity extends AppCompatActivity {
         if (extras != null) {
             link = extras.getString("LINK");
             uuid = extras.getString("NAME");
+            enable = extras.getBoolean("downloadEnable");
+            isCollect= (extras.getInt("isCollected")!=0)?true:false;
+            isLike = (extras.getInt("isLiked")!=0)?true:false;
+        }
+        //改变图标
+        if (isLike) {
+            like.setImageResource(R.drawable.ic_like);
+        }
+        else {
+            like.setImageResource(R.drawable.ic_notlike);
+        }
+        //改变图标
+        if (isCollect) {
+            collect.setImageResource(R.drawable.ic_iscollect);
+        }
+        else {
+            collect.setImageResource(R.drawable.ic_notcollect);
         }
 
         // 加载内容
         GlideImageGetter imageGetter = new GlideImageGetter(this, content);
         content.setText(Html.fromHtml(link, Html.FROM_HTML_MODE_LEGACY, imageGetter, null));
+
+        if (enable){
+            download.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+
+                }
+            });
+        }else download.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Toast.makeText(context, "当前资源无法下载", Toast.LENGTH_SHORT).show();
+            }
+        });
+        // 点击下载
+        download.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+            }
+        });
+
 
         // 回复事件
         button.setOnClickListener(new View.OnClickListener() {
@@ -303,19 +330,63 @@ public class NewsDisplayActivity extends AppCompatActivity {
         like.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                addlike();
+                isLike=!isLike;
+                clikeLike = true;
+                //改变图标
+                if (isLike) {
+                    like.setImageResource(R.drawable.ic_like);
+                }
+                else {
+                    like.setImageResource(R.drawable.ic_notlike);
+                }
+
             }
         });
-//        收藏
+        //        收藏
         collect.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                addcollect();
+                clikeCollection=true;
+                isCollect = !isCollect;
+                //改变图标
+                if (isCollect){
+                    collect.setImageResource(R.drawable.ic_iscollect);
+                }
+                else {
+                    collect.setImageResource(R.drawable.ic_notcollect);
+                }
             }
         });
 
     }
 
+    @Override
+    public void onBackPressed() {
+        // 在用户按下返回按钮时设置返回结果并关闭当前 Activity
+        Intent resultIntent = new Intent();
+        resultIntent.putExtra("isLike", isLike);
+        resultIntent.putExtra("isCollect", isCollect);
+        setResult(Activity.RESULT_OK, resultIntent);
+
+        if (clikeLike){
+            if (likeID.length()>=1){
+                changeLike(likeID);
+            } else if (!isLike){
+                addcollect();
+            }
+        }
+        if(clikeCollection){
+            if (collectID.length()>=1){
+                changeCollect(collectID);
+            } else if (!isCollect){
+                addlike();
+            }
+        }
+        clikeLike = false;
+        clikeCollection = false;
+
+        super.onBackPressed();
+    }
 
 
 
@@ -324,9 +395,6 @@ public class NewsDisplayActivity extends AppCompatActivity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT){
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
-//            tintManager = new SystemBarTintManager(this);
-//            tintManager.setStatusBarTintColor(getResources().getColor(R.color.tab_top_background));
-//            tintManager.setStatusBarTintEnabled(true);
         }
     }
 
@@ -342,6 +410,7 @@ public class NewsDisplayActivity extends AppCompatActivity {
     }
     private void addcollect(){
         HashMap map = new HashMap();
+        map.put("status",1);
         map.put("collectTopicid",uuid);
         map.put("collectUserid",user.getUserId());
         MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.add_collect, new JSONObject(map),
@@ -352,7 +421,7 @@ public class NewsDisplayActivity extends AppCompatActivity {
                             JSONObject jsonObject = new JSONObject(response.toString());
                             int code = jsonObject.getInt("code");
                             if (code == 200) {
-                                if (!isLike) {
+                                if (!isCollect) {
                                     Toast.makeText(context, "收藏成功", Toast.LENGTH_SHORT).show();
                                     //修改颜色
                                 }
@@ -384,10 +453,97 @@ public class NewsDisplayActivity extends AppCompatActivity {
     }
     private void addlike(){
         HashMap map = new HashMap();
-        map.put("status",!isLike);
+        map.put("status",1);
         map.put("topicId",uuid);
         map.put("userId",user.getUserId());
-            MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.add_like, new JSONObject(map),
+        MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.add_like, new JSONObject(map),
+            new Response.Listener() {
+                @Override
+                public void onResponse(Object response) {
+                    try {
+                        JSONObject jsonObject = new JSONObject(response.toString());
+                        int code = jsonObject.getInt("code");
+                        if (code == 200) {
+                            if (!isLike) {
+                                Toast.makeText(context, "点赞成功", Toast.LENGTH_SHORT).show();
+                                //修改颜色
+                            }
+                            else {
+                                Toast.makeText(context, "取消点赞成功", Toast.LENGTH_SHORT).show();
+                                //修改颜色
+                            }
+                            isLike=!isLike;
+
+                        }
+                    } catch (Exception e) {
+                        Log.i("出现错误",e.toString());
+                        e.printStackTrace();
+                    }
+                }
+            }, new Response.ErrorListener() {
+        @Override
+        public void onErrorResponse(VolleyError error) {
+            Toast.makeText(context, "网络出错", Toast.LENGTH_SHORT).show();
+        }
+        }){
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("token", user.getToken());
+                return headers;
+            }
+        });
+    }
+
+    private void changeCollect(String ID){
+        Uri.Builder builder = Uri.parse(URLs.change_collect_status).buildUpon();
+        builder.appendQueryParameter("id",ID);
+        builder.appendQueryParameter("status", String.valueOf(isCollect ? 1 : 0));
+        String url = builder.build().toString();
+        MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(Request.Method.GET,url, null,
+                new Response.Listener() {
+                    @Override
+                    public void onResponse(Object response) {
+                        try {
+                            JSONObject jsonObject = new JSONObject(response.toString());
+                            int code = jsonObject.getInt("code");
+                            if (code == 200) {
+                                if (!isCollect) {
+                                    Toast.makeText(context, "收藏成功", Toast.LENGTH_SHORT).show();
+                                    //修改颜色
+                                }
+                                else {
+                                    Toast.makeText(context, "取消收藏成功", Toast.LENGTH_SHORT).show();
+                                    //修改颜色
+                                }
+                                isCollect=!isCollect;
+
+                            }
+                        } catch (Exception e) {
+                            Log.i("出现错误",e.toString());
+                            e.printStackTrace();
+                        }
+                    }
+                }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError error) {
+                Toast.makeText(context, "网络出错", Toast.LENGTH_SHORT).show();
+            }
+        }){
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("token", user.getToken());
+                return headers;
+            }
+        });
+    }
+    private void changeLike(String ID){
+        Uri.Builder builder = Uri.parse(URLs.change_like_status).buildUpon();
+        builder.appendQueryParameter("id",ID);
+        builder.appendQueryParameter("status", String.valueOf(isLike ? 1 : 0));
+        String url = builder.build().toString();
+        MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(Request.Method.GET,url, null,
                 new Response.Listener() {
                     @Override
                     public void onResponse(Object response) {
@@ -396,15 +552,98 @@ public class NewsDisplayActivity extends AppCompatActivity {
                             int code = jsonObject.getInt("code");
                             if (code == 200) {
                                 if (!isLike) {
-                                    Toast.makeText(context, "点赞成功", Toast.LENGTH_SHORT).show();
+                                    Toast.makeText(context, "点赞", Toast.LENGTH_SHORT).show();
                                     //修改颜色
                                 }
                                 else {
-                                    Toast.makeText(context, "取消点赞成功", Toast.LENGTH_SHORT).show();
+                                    Toast.makeText(context, "取消收藏成功", Toast.LENGTH_SHORT).show();
                                     //修改颜色
                                 }
                                 isLike=!isLike;
 
+                            }
+                        } catch (Exception e) {
+                            Log.i("出现错误",e.toString());
+                            e.printStackTrace();
+                        }
+                    }
+                }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError error) {
+                Toast.makeText(context, "网络出错", Toast.LENGTH_SHORT).show();
+            }
+        }){
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("token", user.getToken());
+                return headers;
+            }
+        });
+    }
+
+    private void getCollectID(){
+        HashMap map = new HashMap();
+        map.put("targetId",uuid);
+        map.put("page",0);
+        map.put("pageSize", 50);
+        MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.collect_list, new JSONObject(map),
+        new Response.Listener() {
+            @Override
+            public void onResponse(Object response) {
+                try {
+                    JSONObject jsonObject = new JSONObject(response.toString());
+                    int code = jsonObject.getInt("code");
+                    if (code == 200) {
+                        JSONObject jdata = jsonObject.getJSONObject("data");
+                        // 从JSONObject中获取"data"字段对应的JSONArray
+                        JSONArray dataArray = jdata.getJSONArray("records");
+                        for (int i = 0; i < dataArray.length(); i++) {
+                            JSONObject dataObject = dataArray.getJSONObject(i);
+                            collectID = dataObject.getString("id");
+                            collectStatus = dataObject.getBoolean("status");
+                        }
+                    }
+                } catch (Exception e) {
+                    Log.i("出现错误",e.toString());
+                    e.printStackTrace();
+                }
+            }
+        }, new Response.ErrorListener() {
+    @Override
+    public void onErrorResponse(VolleyError error) {
+        Toast.makeText(context, "网络出错", Toast.LENGTH_SHORT).show();
+    }
+    }){
+        @Override
+        public Map<String, String> getHeaders() throws AuthFailureError {
+            Map<String, String> headers = new HashMap<>();
+            headers.put("token", user.getToken());
+            return headers;
+        }
+    });
+    }
+    private void getLikeID(){
+        HashMap map = new HashMap();
+        map.put("targetId",uuid);
+        map.put( "page",0);
+        map.put( "pageSize", 50);
+        MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.like_list, new JSONObject(map),
+                new Response.Listener() {
+                    @Override
+                    public void onResponse(Object response) {
+                        try {
+                            JSONObject jsonObject = new JSONObject(response.toString());
+                            int code = jsonObject.getInt("code");
+                            if (code == 200) {
+                                JSONObject jdata = jsonObject.getJSONObject("data");
+                                // 从JSONObject中获取"data"字段对应的JSONArray
+                                JSONArray dataArray = jdata.getJSONArray("records");
+                                for (int i = 0; i < dataArray.length(); i++) {
+                                    JSONObject dataObject = dataArray.getJSONObject(i);
+                                    likeID = dataObject.getString("id");
+                                    likeStatus = dataObject.getBoolean("status");
+                                }
                             }
                         } catch (Exception e) {
                             Log.i("出现错误",e.toString());
@@ -439,13 +678,13 @@ public class NewsDisplayActivity extends AppCompatActivity {
         @Override
         public void complete() {
             //加载完成后的操作
-            Toast.makeText(NewsDisplayActivity.this, "刷新成功", Toast.LENGTH_LONG).show();
+            Toast.makeText(DocumentsDisplayActivity.this, "刷新成功", Toast.LENGTH_LONG).show();
         }
 
         @Override
         public void failure(String msg) {
             if (msg != null)
-                Toast.makeText(NewsDisplayActivity.this, msg, Toast.LENGTH_LONG).show();
+                Toast.makeText(DocumentsDisplayActivity.this, msg, Toast.LENGTH_LONG).show();
         }
     }
 
@@ -469,7 +708,7 @@ public class NewsDisplayActivity extends AppCompatActivity {
         @Override
         public void failure(String msg) {
             if (msg != null)
-                Toast.makeText(NewsDisplayActivity.this, msg, Toast.LENGTH_LONG).show();
+                Toast.makeText(DocumentsDisplayActivity.this, msg, Toast.LENGTH_LONG).show();
         }
     }
 
@@ -493,7 +732,7 @@ public class NewsDisplayActivity extends AppCompatActivity {
         @Override
         public void failure(String msg) {
             if (msg != null)
-                Toast.makeText(NewsDisplayActivity.this, msg, Toast.LENGTH_LONG).show();
+                Toast.makeText(DocumentsDisplayActivity.this, msg, Toast.LENGTH_LONG).show();
         }
     }
 

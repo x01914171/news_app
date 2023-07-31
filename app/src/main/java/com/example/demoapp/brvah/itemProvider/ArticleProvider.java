@@ -15,7 +15,7 @@ import org.jetbrains.annotations.NotNull;
 public class ArticleProvider extends BaseItemProvider<MultipleItemBean> {
     @Override
     public int getItemViewType() {
-        return MultipleItemBean.TYPE_ARTICLE;
+        return MultipleItemBean.TYPE_DOCUMENT;
     }
 
     @Override
@@ -33,6 +33,7 @@ public class ArticleProvider extends BaseItemProvider<MultipleItemBean> {
         baseViewHolder.setText(R.id.title, multipleItemBean.getTitle());
         TextView descView = baseViewHolder.getView(R.id.desc);
         TextView authorView = baseViewHolder.getView(R.id.author);
+        TextView likecount = baseViewHolder.getView(R.id.likecount);
         String desc = multipleItemBean.getSubtitle();
         if(desc==null||desc.equals("")){
             descView.setVisibility(View.GONE);
@@ -42,7 +43,8 @@ public class ArticleProvider extends BaseItemProvider<MultipleItemBean> {
             authorView.setPadding(10,0,10,0);
             descView.setText(desc);
         }
-        authorView.setText(multipleItemBean.getAuthor());
+//        authorView.setText(multipleItemBean.getAuthor());
+        likecount.setText(multipleItemBean.getAgree()+" 赞");
         baseViewHolder.setText(R.id.date, multipleItemBean.getCreateTime().split(" ")[0]);
     }
 }

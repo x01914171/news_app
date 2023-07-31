@@ -4,18 +4,13 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
-import androidx.recyclerview.widget.DividerItemDecoration;
-import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.Point;
 import android.os.Bundle;
-import android.os.Handler;
 import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
@@ -26,18 +21,13 @@ import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.chad.library.adapter.base.BaseQuickAdapter;
-import com.chad.library.adapter.base.listener.GridSpanSizeLookup;
 import com.chad.library.adapter.base.listener.OnItemClickListener;
-import com.chad.library.adapter.base.listener.OnItemLongClickListener;
 import com.example.demoapp.R;
 import com.example.demoapp.bean.User;
 import com.example.demoapp.brvah.adapter.CollectAdapter;
-import com.example.demoapp.brvah.adapter.ProviderAdapter;
 import com.example.demoapp.brvah.bean.CollectItemBean;
 import com.example.demoapp.brvah.bean.MultipleItemBean;
-import com.example.demoapp.brvah.ui.RecycleViewDivider;
 import com.example.demoapp.config.URLs;
-import com.example.demoapp.fragment.NewsChildFragment;
 import com.example.demoapp.vollley.MySingleton;
 import com.google.gson.Gson;
 import com.scwang.smart.refresh.header.MaterialHeader;
@@ -53,8 +43,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import butterknife.BindView;
 
 public class MyCollectionActivity extends AppCompatActivity {
     //适配器
@@ -78,7 +66,7 @@ public class MyCollectionActivity extends AppCompatActivity {
         user = new Gson().fromJson(preferences.getString("user",""),User.class);
         smartRefreshLayout = findViewById(R.id.smartRefreshLayout);
         mContext = this;
-
+        page=1;
         //recyclerView
         recyclerView = findViewById(R.id.recycler_view);
 
@@ -100,7 +88,7 @@ public class MyCollectionActivity extends AppCompatActivity {
         smartRefreshLayout.setOnRefreshListener(new OnRefreshListener() {
             @Override
             public void onRefresh(RefreshLayout smartRefreshLayout) {
-//                initListData(true);
+                initListData(true);
                 page=1;
                 smartRefreshLayout.finishRefresh();//传入false表示刷新失败
                 Toast.makeText(mContext, "刷新成功", Toast.LENGTH_SHORT).show();
@@ -110,7 +98,7 @@ public class MyCollectionActivity extends AppCompatActivity {
             @Override
             public void onLoadMore(RefreshLayout smartRefreshLayout) {
                 page++;
-//                initListData(true);
+                initListData(false);
                 smartRefreshLayout.finishLoadMore();//传入false表示加载失败
             }
         });
@@ -141,46 +129,33 @@ public class MyCollectionActivity extends AppCompatActivity {
         collectAdapter.setOnItemClickListener(new OnItemClickListener() {
             @Override
             public void onItemClick(@NonNull BaseQuickAdapter<?, ?> adapter, @NonNull View view, int position) {
-                // //获取点击的数据
-                // NoteItemBean note = (NoteItemBean) noteAdapter.getItem(position);
-                // Log.d("点击的note", note.toString());
-                // //进入到记录视图，需要传入id，跳转到记录笔记的视图
-                // Intent intent = new Intent();
-                // intent.setClass(mContext, NoteActivity.class);
-                // intent.putExtra("noteId", note.getId());
-                // intent.putExtra("noteTitle", note.getTitle());
-                // startActivity(intent);
+                CollectItemBean oneMultipleItemBean = dataList.get(position);
+                String html = oneMultipleItemBean.getLink();
+                String ID = oneMultipleItemBean.getId();
+                int index = oneMultipleItemBean.getTargetType();
+                Log.i("RVA", html);
+                Intent i = new Intent();
+                switch (index){
+                    case 0:
+                        i = new Intent(mContext, DocumentsDisplayActivity.class);
+                        break;
+                    case 1:
+                        i = new Intent(mContext, InformationDisplayActivity.class);
+//                        i.putExtra("downloadEnable",oneMultipleItemBean.isEnabled());
+                        break;
+                    case 2:
+                        i = new Intent(mContext, VideoDisplayActivity.class);
+                        break;
+                    case 3:
+                        i = new Intent(mContext, AudioPlayActivity.class);
+                        break;
+                };
+                i.putExtra("LINK", html);
+                i.putExtra("NAME",ID);
+                mContext.startActivity(i);
             }
         });
-        //设置Item长按事件
-        // noteAdapter.setOnItemLongClickListener(new OnItemLongClickListener() {
-        //     @Override
-        //     public boolean onItemLongClick(@NonNull BaseQuickAdapter adapter, @NonNull View view, int position) {
-        //         //获取点击的数据
-        //         NoteItemBean note = (NoteItemBean) noteAdapter.getItem(position);
-        //         Log.d("点击的note", note.toString());
-        //         //弹出菜单
-        //         initPopWindow(view, note, position);
-        //         return true;
-        //     }
-        // });
     }
-
-    /**
-     * 刷新列表
-     */
-    // private void refreshList(List<CollectItemBean> data,Boolean isAdd) {
-    //     //如果是下拉刷新
-    //     if (isAdd){
-    //         dataList.addAll(data);
-    //         collectAdapter.notifyDataSetChanged();
-    //     }else{
-    //         //如果是上拉刷新
-    //         dataList.clear();
-    //         dataList.addAll(data);
-    //         collectAdapter.notifyDataSetChanged();
-    //     }
-    // }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
@@ -205,13 +180,12 @@ public class MyCollectionActivity extends AppCompatActivity {
      * @return
      */
     private List<CollectItemBean> initListData(boolean isLoad) {
-        if (!isLoad)dataList = new ArrayList<>();
+        if (isLoad)dataList.clear();
         String token = preferences.getString("token","");
         HashMap map = new HashMap();
         map.put("page",String.valueOf(page));
-        map.put("pageSize","50");
+        map.put("pageSize","20");
         map.put("collectUserid",user.getUserId());
-//        map.put(headers[index]+"Program",this.tabType);
         MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.collect_list, new JSONObject(map),
                 new Response.Listener() {
                     @Override
@@ -230,13 +204,7 @@ public class MyCollectionActivity extends AppCompatActivity {
                                 }
                                 for (int i = 0; i < dataArray.length(); i++) {
                                     JSONObject dataObject = dataArray.getJSONObject(i);
-                                    CollectItemBean collectItemBean = new CollectItemBean();
-                                    collectItemBean.setCollectTopicid(dataObject.getLong("collectTopicid"));
-                                    collectItemBean.setCollectUserid(dataObject.getLong("collectUserid"));
-                                    collectItemBean.setCollectId(dataObject.getLong("collectId"));
-                                    collectItemBean.setCreateTime(dataObject.getString("createTime"));
-                                    collectItemBean.setUserName(dataObject.getString("userName"));
-                                    collectItemBean.setTopicTitle(dataObject.getString("topicTitle"));
+                                    CollectItemBean collectItemBean = new Gson().fromJson(dataObject.toString(), CollectItemBean.class);
                                     dataList.add(collectItemBean);
                                     Log.d("collectItemBean", collectItemBean.toString());
                                 }

@@ -8,7 +8,6 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -17,13 +16,12 @@ import androidx.fragment.app.Fragment;
 
 import com.example.demoapp.R;
 import com.example.demoapp.activity.LoginActivity;
+import com.example.demoapp.activity.MyAgreeActivity;
 import com.example.demoapp.activity.MyCollectionActivity;
 import com.example.demoapp.activity.MyHistoryActivity;
-import com.example.demoapp.activity.NewsDisplayActivity;
 import com.example.demoapp.activity.PersonInfoActivity;
 import com.example.demoapp.activity.settingInfoActivity;
 
-import butterknife.BindView;
 import de.hdodenhof.circleimageview.CircleImageView;
 
 /**
@@ -51,6 +49,7 @@ public class PersonFragment extends Fragment {
     private TextView user_name;
     private LinearLayout mycollect;
     private LinearLayout history;
+    private LinearLayout myagree;
     // 信息传递
     private SharedPreferences preferences;
     private View view;
@@ -104,6 +103,7 @@ public class PersonFragment extends Fragment {
         user_name=view.findViewById(R.id.user_name);
         mycollect = view.findViewById(R.id.mycollect);
         history = view.findViewById(R.id.history);
+        myagree = view.findViewById(R.id.myagree);
         // 获取用户信息
         changeLoginInfo();
 
@@ -117,6 +117,12 @@ public class PersonFragment extends Fragment {
             @Override
             public void onClick(View v) {
                 startActivity(new Intent(getContext(), MyHistoryActivity.class));
+            }
+        });
+        myagree.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(getContext(), MyAgreeActivity.class));
             }
         });
         return view;

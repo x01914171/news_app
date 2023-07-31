@@ -10,10 +10,13 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CollectItemBean {
-    private Long collectId;
-    private Long collectTopicid;
-    private String userName;
-    private Long collectUserid;
+    private String id;
+    private String targetId;
+    private int targetType;
+    private String createBy;
     private String createTime;
-    private String topicTitle;
+    private String updateTime;
+    private String title;
+    private String link;
+
 }

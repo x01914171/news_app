@@ -1,18 +1,18 @@
 package com.example.demoapp.fragment;
 
-import static android.content.ContentValues.TAG;
-
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
-import androidx.viewpager2.widget.ViewPager2;
 
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -25,24 +25,21 @@ import com.android.volley.AuthFailureError;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
-import com.chad.library.adapter.base.BaseProviderMultiAdapter;
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.listener.GridSpanSizeLookup;
 import com.chad.library.adapter.base.listener.OnItemClickListener;
 import com.example.demoapp.R;
 import com.example.demoapp.activity.AudioPlayActivity;
+import com.example.demoapp.activity.DocumentsDisplayActivity;
 import com.example.demoapp.activity.InformationDisplayActivity;
-import com.example.demoapp.activity.NewsDisplayActivity;
 import com.example.demoapp.activity.VideoDisplayActivity;
-import com.example.demoapp.bean.Res;
-import com.example.demoapp.bean.util.JSONParser;
+import com.example.demoapp.bean.User;
 import com.example.demoapp.brvah.adapter.MyBannerAdapter;
 import com.example.demoapp.brvah.adapter.ProviderAdapter;
 import com.example.demoapp.brvah.bean.MultipleItemBean;
 import com.example.demoapp.config.URLs;
-import com.example.demoapp.factory.RequestSingletonFactory;
 import com.example.demoapp.vollley.MySingleton;
-import com.google.android.material.tabs.TabLayout;
+import com.google.gson.Gson;
 import com.youth.banner.Banner;
 import com.youth.banner.config.IndicatorConfig;
 import com.youth.banner.indicator.CircleIndicator;
@@ -57,7 +54,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class NewsChildFragment extends Fragment {
+public class ChildFragment extends Fragment {
     private String tabType;
 
     //recycler_view列表
@@ -80,14 +77,20 @@ public class NewsChildFragment extends Fragment {
     private int index;
     private String url;
     private int page;
+    private User user;
+    private MultipleItemBean oneMultipleItemBean;
+    private int mposition;
+
+    private boolean isLiked,isCollected;
+    ActivityResultLauncher<Intent> activityLauncher;
 
     private SharedPreferences preferences;
 
     private String[] headers;
-    public NewsChildFragment() {
+    public ChildFragment() {
     }
 
-    public NewsChildFragment(String url,String tabType,int index,int page) {
+    public ChildFragment(String url, String tabType, int index, int page) {
         this.tabType = tabType;
         this.url = url;
         this.index = index;
@@ -98,17 +101,38 @@ public class NewsChildFragment extends Fragment {
         this.page = page;
     }
 
-    public static NewsChildFragment newInstance() {
-        NewsChildFragment fragment = new NewsChildFragment();
+    public static ChildFragment newInstance() {
+        ChildFragment fragment = new ChildFragment();
         return fragment;
     }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        mContext = getContext();
-        preferences = getContext().getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
-        headers =new String[] {"art","video","music","info"};
+        activityLauncher =registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() == Activity.RESULT_OK) {
+                        Intent data = result.getData();
+                        // 处理返回的结果
+                        isLiked = data.getBooleanExtra("isLiked", false);
+                        isCollected = data.getBooleanExtra("isCollected", false);
+                        if (oneMultipleItemBean.getIsAgree() != (isLiked ? 1 : 0)) {
+                            oneMultipleItemBean.setAgree(isLiked ? 1 : 0);
+                            dataList.set(mposition, oneMultipleItemBean);
+                        }
+                        if (oneMultipleItemBean.getIsCollect() != (isCollected?1:0)) {
+                            oneMultipleItemBean.setCollect(isCollected?1:0);
+                            dataList.set(mposition, oneMultipleItemBean);
+                        }
+                    }
+                }
+        );
+        //数据进行返回处理
+        mContext = requireContext();
+        preferences = mContext.getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
+        user = new Gson().fromJson(preferences.getString("user",""), User.class);
+
     }
 
     @Override
@@ -149,29 +173,9 @@ public class NewsChildFragment extends Fragment {
         providerAdapter.setOnItemClickListener(new OnItemClickListener() {
             @Override
             public void onItemClick(@NonNull BaseQuickAdapter<?, ?> adapter, @NonNull View view, int position) {
-                MultipleItemBean oneMultipleItemBean = dataList.get(position);
-                String html = oneMultipleItemBean.getLink();
-                String name = oneMultipleItemBean.getId();
-                Log.i("RVA", html);
-                Intent i = new Intent();
-                switch (index){
-                    case 0:
-                        i = new Intent(mContext, NewsDisplayActivity.class);
-                        break;
-                    case 1:
-                        i = new Intent(mContext, VideoDisplayActivity.class);
-                        break;
-                    case 2:
-                        i = new Intent(mContext, AudioPlayActivity.class);
-                        break;
-                    case 3:
-                        i = new Intent(mContext, InformationDisplayActivity.class);
-                        i.putExtra("downloadEnable",oneMultipleItemBean.isEnabled());
-                        break;
-                };
-                i.putExtra("LINK", html);
-                i.putExtra("NAME",name);
-                mContext.startActivity(i);
+                oneMultipleItemBean = dataList.get(position);
+                mposition = position;
+                changeView(oneMultipleItemBean);
             }
         });
         //设置适配器
@@ -215,28 +219,7 @@ public class NewsChildFragment extends Fragment {
             @Override
             public void OnBannerClick(Object data, int position) {
                 MultipleItemBean oneMultipleItemBean = (MultipleItemBean) data;
-                String html = oneMultipleItemBean.getLink();
-                String name = oneMultipleItemBean.getId();
-                Log.i("RVA", html);
-                Intent i = new Intent();
-                switch (index){
-                    case 0:
-                        i = new Intent(mContext, NewsDisplayActivity.class);
-                        break;
-                    case 1:
-                        i = new Intent(mContext, VideoDisplayActivity.class);
-                        break;
-                    case 2:
-                        i = new Intent(mContext, AudioPlayActivity.class);
-                        break;
-                    case 3:
-                        i = new Intent(mContext, InformationDisplayActivity.class);
-                        i.putExtra("downloadEnable",oneMultipleItemBean.isEnabled());
-                        break;
-                };
-                i.putExtra("LINK", html);
-                i.putExtra("NAME",name);
-                mContext.startActivity(i);
+
             }
         });
     }
@@ -272,7 +255,7 @@ public class NewsChildFragment extends Fragment {
         HashMap map = new HashMap();
         map.put("page",String.valueOf(page));
         map.put("pageSize","15");
-        map.put(headers[index]+"Program",this.tabType);
+        map.put("tabType",this.tabType);
         MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(url, new JSONObject(map),
                 new Response.Listener() {
                     @Override
@@ -294,19 +277,7 @@ public class NewsChildFragment extends Fragment {
                                 }
                                 for (int i = 0; i < dataArray.length(); i++) {
                                     JSONObject dataObject = dataArray.getJSONObject(i);
-                                    MultipleItemBean multipleItemBean = new MultipleItemBean();
-                                    multipleItemBean.setId(dataObject.getString(headers[index]+"Id"));
-                                    multipleItemBean.setTitle(dataObject.getString(headers[index]+"Title"));
-                                    multipleItemBean.setSubtitle(dataObject.getString(headers[index]+"Subtitle"));
-                                    multipleItemBean.setProgram(dataObject.getString(headers[index]+"Program"));
-                                    multipleItemBean.setSource(dataObject.getBoolean(headers[index]+"Source"));
-                                    multipleItemBean.setAuthor(dataObject.getString(headers[index]+"Author"));
-                                    multipleItemBean.setEnabled(dataObject.getBoolean(headers[index]+"Enabled"));
-                                    multipleItemBean.setLink(dataObject.getString(headers[index]+"Link"));
-                                    if (index==0)multipleItemBean.setSupdl(dataObject.getBoolean(headers[index]+"Supdl"));
-                                    multipleItemBean.setCreateTime(dataObject.getString("createTime"));
-                                    multipleItemBean.setUpdatetime(dataObject.getString("updateTime"));
-                                    multipleItemBean.setType(MultipleItemBean.TYPE_ARTICLE);
+                                    MultipleItemBean multipleItemBean = new Gson().fromJson(dataObject.toString(), MultipleItemBean.class);
                                     data.add(multipleItemBean);
                                     Log.d("data", multipleItemBean.toString());
                                 }
@@ -331,5 +302,62 @@ public class NewsChildFragment extends Fragment {
             }
         });
         return data;
+    }
+
+    // 视图跳转
+    private void changeView(MultipleItemBean oneMultipleItemBean){
+        String html = oneMultipleItemBean.getLink();
+        String name = oneMultipleItemBean.getId();
+        Intent i = new Intent();
+        switch (index){
+            case 0:
+                i = new Intent(mContext, DocumentsDisplayActivity.class);
+                i.putExtra("downloadEnable",oneMultipleItemBean.isDownload());
+                break;
+            case 1:
+                i = new Intent(mContext, InformationDisplayActivity.class);
+
+                break;
+            case 2:
+                i = new Intent(mContext, VideoDisplayActivity.class);
+                                break;
+            case 3:
+                i = new Intent(mContext, AudioPlayActivity.class);
+                break;
+        };
+        i.putExtra("isLiked", oneMultipleItemBean.getIsAgree());
+        i.putExtra("isCollected", oneMultipleItemBean.getIsCollect());
+        i.putExtra("LINK", html);
+        i.putExtra("NAME", name);
+        addbrowse(oneMultipleItemBean.getId());
+        activityLauncher.launch(i);
+
+    }
+
+
+    private void addbrowse(String id){
+        HashMap map = new HashMap();
+        map.put("targetId",id);
+        map.put("targetType",index);
+        MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.add_browse, new JSONObject(map),
+                new Response.Listener() {
+                    @Override
+                    public void onResponse(Object response) {
+                        Log.d("BROUSE", "onResponse: 添加记录成功");
+                    }
+                }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError error) {
+                Toast.makeText(mContext, "记录历史记录出错", Toast.LENGTH_SHORT).show();
+            }
+        }){
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("token", user.getToken());
+                return headers;
+            }
+        });
+
     }
 }

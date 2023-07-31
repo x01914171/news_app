@@ -28,22 +28,22 @@ public class URLs {
     // 文章详情
     public static final String article_getArticleById = host+"/bqNews/getNewsById";
     //文章分页列表
-    public static final String article_list = host+"/bqNews/getList";
+    public static final String article_list = host+"/bqNews/getListApp";
 
     //视频详情
     public static final String video_getVideoById = host+"/bqVideo/getVideoById";
     //视频分页列表
-    public static final String video_list = host+"/bqVideo/getList";
+    public static final String video_list = host+"/bqVideo/getListApp";
 
     //文档详情
     public static final String information_getInformationById = host+"/bqDocument/getDocumentById";
     //文档分页列表
-    public static final String information_list = host+"/bqDocument/getList";
+    public static final String information_list = host+"/bqDocument/getListApp";
 
     //音频
     public static final String music_getMusicById = host+"/bqAudio/getAudioById";
     //分页列表
-    public static final String music_list =host+"/bqAudio/getList";
+    public static final String music_list =host+"/bqAudio/getListApp";
 
     // 获取栏目信息
     public static String getsysDictData = host+"/sysDictData/list";

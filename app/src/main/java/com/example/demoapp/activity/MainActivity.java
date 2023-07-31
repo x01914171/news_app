@@ -1,53 +1,21 @@
 package com.example.demoapp.activity;
 
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
-import android.Manifest;
 import android.content.Context;
-import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
-import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
-import android.provider.Settings;
-import android.util.Log;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
-import android.widget.Toast;
 
-import com.android.volley.AuthFailureError;
-import com.android.volley.Request;
-import com.android.volley.RequestQueue;
-import com.android.volley.Response;
-import com.android.volley.VolleyError;
-import com.android.volley.toolbox.JsonObjectRequest;
 import com.example.demoapp.R;
-import com.example.demoapp.bean.Res;
-import com.example.demoapp.bean.User;
-import com.example.demoapp.bean.util.JSONParser;
-import com.example.demoapp.config.URLs;
 import com.example.demoapp.fragment.AudioFragment;
 import com.example.demoapp.fragment.InformationFragment;
-import com.example.demoapp.fragment.NewsFragment;
+import com.example.demoapp.fragment.DocumentsFragment;
 import com.example.demoapp.fragment.PersonFragment;
 import com.example.demoapp.fragment.VideoFragment;
-import com.example.demoapp.vollley.MySingleton;
-import com.google.gson.Gson;
-
-import org.json.JSONArray;
-import org.json.JSONObject;
-
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.concurrent.CountDownLatch;
 
 public class MainActivity extends AppCompatActivity implements RadioGroup.OnCheckedChangeListener{
     //底部
@@ -55,7 +23,7 @@ public class MainActivity extends AppCompatActivity implements RadioGroup.OnChec
     private RadioButton maintab_1;
     //主页的Fragment管理器
     private FragmentManager fManager;
-    private NewsFragment newsFragment;
+    private DocumentsFragment documentsFragment;
     private VideoFragment videoFragment;
     private AudioFragment audioFragment;
     private PersonFragment personFragment;
@@ -82,11 +50,11 @@ public class MainActivity extends AppCompatActivity implements RadioGroup.OnChec
 
         switch (checkedId){
             case R.id.maintab_1:
-                if(newsFragment == null){
-                    newsFragment = new NewsFragment();
-                    fTransaction.add(R.id.ly_content,newsFragment);
+                if(documentsFragment == null){
+                    documentsFragment = new DocumentsFragment();
+                    fTransaction.add(R.id.ly_content, documentsFragment);
                 }else{
-                    fTransaction.show(newsFragment);
+                    fTransaction.show(documentsFragment);
                 }
                 break;
             case R.id.maintab_2:
@@ -127,7 +95,7 @@ public class MainActivity extends AppCompatActivity implements RadioGroup.OnChec
 
     //隐藏所有Fragment
     private void hideAllFragment(FragmentTransaction fragmentTransaction){
-        if(newsFragment != null)fragmentTransaction.hide(newsFragment);
+        if(documentsFragment != null)fragmentTransaction.hide(documentsFragment);
         if(videoFragment != null)fragmentTransaction.hide(videoFragment);
         if(audioFragment != null)fragmentTransaction.hide(audioFragment);
         if(personFragment != null)fragmentTransaction.hide(personFragment);

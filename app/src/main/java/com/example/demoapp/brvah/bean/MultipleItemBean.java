@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 public class MultipleItemBean implements MultiItemEntity {
 //    点赞类型(0是文章，1是资讯，2是视频，3是音频)
 
-    public static final int TYPE_ARTICLE = 0;
+    public static final int TYPE_DOCUMENT = 0;
     public static final int TYPE_INFORMATION = 1;
     public static final int TYPE_VIDEO = 2;
     public static final int TYPE_AUDIO = 3;
@@ -36,14 +36,46 @@ public class MultipleItemBean implements MultiItemEntity {
     private String id;
     private String title;
     private String subtitle;
-    private String program;
-    private String author;
-    private boolean source;
-    private boolean enabled;
     private String link;
-    private boolean supdl;
+    private boolean status;
+    private boolean source;
+    private boolean delFlag;
+    private int agree;
+    private int collect;
+    private int comment;
+    private int browse;
     private String createTime;
-    private String updatetime;
+    private String updateTime;
+    private String createBy;
+    private String updateBy;
+    private boolean download;
+    private int isAgree;
+    private int isCollect;
+
+
+    public int getIsAgree() {
+        return isAgree;
+    }
+
+    public void setIsAgree(int isAgree) {
+        this.isAgree = isAgree;
+    }
+
+    public int getIsCollect() {
+        return isCollect;
+    }
+
+    public void setIsCollect(int isCollect) {
+        this.isCollect = isCollect;
+    }
+
+    public int getType() {
+        return type;
+    }
+
+    public void setSpanSize(int spanSize) {
+        this.spanSize = spanSize;
+    }
 
     public String getId() {
         return id;
@@ -69,20 +101,20 @@ public class MultipleItemBean implements MultiItemEntity {
         this.subtitle = subtitle;
     }
 
-    public String getProgram() {
-        return program;
+    public String getLink() {
+        return link;
     }
 
-    public void setProgram(String program) {
-        this.program = program;
+    public void setLink(String link) {
+        this.link = link;
     }
 
-    public String getAuthor() {
-        return author;
+    public boolean isStatus() {
+        return status;
     }
 
-    public void setAuthor(String author) {
-        this.author = author;
+    public void setStatus(boolean status) {
+        this.status = status;
     }
 
     public boolean isSource() {
@@ -93,28 +125,44 @@ public class MultipleItemBean implements MultiItemEntity {
         this.source = source;
     }
 
-    public boolean isEnabled() {
-        return enabled;
+    public boolean isDelFlag() {
+        return delFlag;
     }
 
-    public void setEnabled(boolean enabled) {
-        this.enabled = enabled;
+    public void setDelFlag(boolean delFlag) {
+        this.delFlag = delFlag;
     }
 
-    public String getLink() {
-        return link;
+    public int getAgree() {
+        return agree;
     }
 
-    public void setLink(String link) {
-        this.link = link;
+    public void setAgree(int agree) {
+        this.agree = agree;
     }
 
-    public boolean isSupdl() {
-        return supdl;
+    public int getCollect() {
+        return collect;
     }
 
-    public void setSupdl(boolean supdl) {
-        this.supdl = supdl;
+    public void setCollect(int collect) {
+        this.collect = collect;
+    }
+
+    public int getComment() {
+        return comment;
+    }
+
+    public void setComment(int comment) {
+        this.comment = comment;
+    }
+
+    public int getBrowse() {
+        return browse;
+    }
+
+    public void setBrowse(int browse) {
+        this.browse = browse;
     }
 
     public String getCreateTime() {
@@ -125,16 +173,41 @@ public class MultipleItemBean implements MultiItemEntity {
         this.createTime = createTime;
     }
 
-    public String getUpdatetime() {
-        return updatetime;
+    public String getUpdateTime() {
+        return updateTime;
     }
 
-    public void setUpdatetime(String updatetime) {
-        this.updatetime = updatetime;
+    public void setUpdateTime(String updateTime) {
+        this.updateTime = updateTime;
+    }
+
+    public String getCreateBy() {
+        return createBy;
+    }
+
+    public void setCreateBy(String createBy) {
+        this.createBy = createBy;
+    }
+
+    public String getUpdateBy() {
+        return updateBy;
+    }
+
+    public void setUpdateBy(String updateBy) {
+        this.updateBy = updateBy;
+    }
+
+    public boolean isDownload() {
+        return download;
+    }
+
+    public void setDownload(boolean download) {
+        this.download = download;
     }
 
     @Override
     public int getItemType() {
         return type;
     }
+
 }

@@ -4,7 +4,8 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
-import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import android.content.Context;
 import android.content.Intent;
@@ -20,14 +21,12 @@ import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.chad.library.adapter.base.BaseQuickAdapter;
-import com.chad.library.adapter.base.listener.GridSpanSizeLookup;
 import com.chad.library.adapter.base.listener.OnItemClickListener;
 import com.example.demoapp.R;
 import com.example.demoapp.bean.User;
-import com.example.demoapp.brvah.adapter.ProviderAdapter;
-import com.example.demoapp.brvah.bean.MultipleItemBean;
+import com.example.demoapp.brvah.adapter.CollectAdapter;
+import com.example.demoapp.brvah.bean.CollectItemBean;
 import com.example.demoapp.config.URLs;
-import com.example.demoapp.fragment.NewsChildFragment;
 import com.example.demoapp.vollley.MySingleton;
 import com.google.gson.Gson;
 import com.scwang.smart.refresh.header.MaterialHeader;
@@ -46,91 +45,114 @@ import java.util.Map;
 
 public class MyHistoryActivity extends AppCompatActivity {
     //适配器
-    ProviderAdapter providerAdapter;
     SmartRefreshLayout smartRefreshLayout;
     private SharedPreferences preferences;
     private Context mContext;
     private User user;
     private int page;
-    private List<MultipleItemBean> data;
+    //recyclerView
+    private RecyclerView recyclerView;
+    //数据列表
+    private List<CollectItemBean> dataList;
+    //适配器
+    private CollectAdapter collectAdapter;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_my_history);
+        setContentView(R.layout.activity_my_agree);
         preferences = getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
         user = new Gson().fromJson(preferences.getString("user",""),User.class);
         smartRefreshLayout = findViewById(R.id.smartRefreshLayout);
-        mContext=this;
+        mContext = this;
+        page=1;
+        //recyclerView
+        recyclerView = findViewById(R.id.recycler_view);
 
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         ActionBar bar = getSupportActionBar();
         if (bar != null) {
-            bar.setTitle("历史浏览记录");
+            bar.setTitle("历史记录");
             bar.setDisplayHomeAsUpEnabled(true);
             bar.setHomeButtonEnabled(true);
         }
-//
-//        providerAdapter = new ProviderAdapter(mContext,dataList);
-//        providerAdapter.setGridSpanSizeLookup(new GridSpanSizeLookup() {
-//            @Override
-//            public int getSpanSize(@NonNull GridLayoutManager gridLayoutManager, int viewType, int position) {
-//                return dataList.get(position).getSpanSize();
-//            }
-//        });
-//        //条目点击事件，查看具体信息
-//        providerAdapter.setOnItemClickListener(new OnItemClickListener() {
-//            @Override
-//            public void onItemClick(@NonNull BaseQuickAdapter<?, ?> adapter, @NonNull View view, int position) {
-//                MultipleItemBean oneMultipleItemBean = dataList.get(position);
-//                String html = oneMultipleItemBean.getLink();
-//                String name = oneMultipleItemBean.getId();
-//                Log.i("RVA", html);
-//                Intent i = new Intent();
-//                switch (oneMultipleItemBean.getItemType()){
-//                    case 0:
-//                        i = new Intent(mContext, NewsDisplayActivity.class);
-//                        break;
-//                    case 1:
-//                        i = new Intent(mContext, VideoDisplayActivity.class);
-//                        break;
-//                    case 2:
-//                        i = new Intent(mContext, AudioPlayActivity.class);
-//                        break;
-//                    case 3:
-//                        i = new Intent(mContext, InformationDisplayActivity.class);
-//                        i.putExtra("downloadEnable",oneMultipleItemBean.isEnabled());
-//                        break;
-//                };
-//                i.putExtra("LINK", html);
-//                i.putExtra("NAME",name);
-//                mContext.startActivity(i);
-//            }
-//        });
-//        //设置适配器
-//        recycler_view.setAdapter(providerAdapter);
-//
-//        //刷新监听
-//        MaterialHeader materialHeader = (MaterialHeader) smartRefreshLayout.getRefreshHeader();
-//        materialHeader.setColorSchemeColors(getResources().getColor(R.color.theme_color));
-//        smartRefreshLayout.setOnRefreshListener(new OnRefreshListener() {
-//            @Override
-//            public void onRefresh(RefreshLayout smartRefreshLayout) {
-//                initListData(true);
-//                page=1;
-//                smartRefreshLayout.finishRefresh();//传入false表示刷新失败
-//                Toast.makeText(mContext, "刷新成功", Toast.LENGTH_SHORT).show();
-//            }
-//        });
-//        smartRefreshLayout.setOnLoadMoreListener(new OnLoadMoreListener() {
-//            @Override
-//            public void onLoadMore(RefreshLayout smartRefreshLayout) {
-//                page++;
-//                initListData(true);
-//                smartRefreshLayout.finishLoadMore();//传入false表示加载失败
-//            }
-//        });
 
+        initRecyclerView();
+        initListData(true);
+
+        //刷新监听
+        MaterialHeader materialHeader = (MaterialHeader) smartRefreshLayout.getRefreshHeader();
+        materialHeader.setColorSchemeColors(getResources().getColor(R.color.theme_color));
+        smartRefreshLayout.setOnRefreshListener(new OnRefreshListener() {
+            @Override
+            public void onRefresh(RefreshLayout smartRefreshLayout) {
+                initListData(true);
+                page=1;
+                smartRefreshLayout.finishRefresh();//传入false表示刷新失败
+                Toast.makeText(mContext, "刷新成功", Toast.LENGTH_SHORT).show();
+            }
+        });
+        smartRefreshLayout.setOnLoadMoreListener(new OnLoadMoreListener() {
+            @Override
+            public void onLoadMore(RefreshLayout smartRefreshLayout) {
+                page++;
+                initListData(false);
+                smartRefreshLayout.finishLoadMore();//传入false表示加载失败
+            }
+        });
+
+    }
+
+    /**
+     * 初始化RecyclerView
+     */
+    private void initRecyclerView() {
+        // 初始化RecyclerView
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        //设置分割线
+        // recyclerView.addItemDecoration(new RecycleViewDivider(
+        //         this, LinearLayoutManager.VERTICAL, R.drawable.divider_mileage));
+        //初始化数据
+        dataList = new ArrayList<>();
+        //初始化适配器
+        collectAdapter = new CollectAdapter(R.layout.layout_collect);
+        collectAdapter.setNewInstance(dataList);
+        //添加加载动画
+        collectAdapter.setAnimationWithDefault(BaseQuickAdapter.AnimationType.SlideInLeft);
+        //设置空布局
+        // collectAdapter.setEmptyView(R.layout.layout_empty);
+        //设置适配器
+        recyclerView.setAdapter(collectAdapter);
+        //设置Item点击事件
+        collectAdapter.setOnItemClickListener(new OnItemClickListener() {
+            @Override
+            public void onItemClick(@NonNull BaseQuickAdapter<?, ?> adapter, @NonNull View view, int position) {
+                CollectItemBean oneMultipleItemBean = dataList.get(position);
+                String html = oneMultipleItemBean.getLink();
+                String ID = oneMultipleItemBean.getId();
+                int index = oneMultipleItemBean.getTargetType();
+                Log.i("RVA", html);
+                Intent i = new Intent();
+                switch (index){
+                    case 0:
+                        i = new Intent(mContext, DocumentsDisplayActivity.class);
+                        break;
+                    case 1:
+                        i = new Intent(mContext, InformationDisplayActivity.class);
+//                        i.putExtra("downloadEnable",oneMultipleItemBean.isEnabled());
+                        break;
+                    case 2:
+                        i = new Intent(mContext, VideoDisplayActivity.class);
+                        break;
+                    case 3:
+                        i = new Intent(mContext, AudioPlayActivity.class);
+                        break;
+                };
+                i.putExtra("LINK", html);
+                i.putExtra("NAME",ID);
+                mContext.startActivity(i);
+            }
+        });
     }
 
 
@@ -150,20 +172,19 @@ public class MyHistoryActivity extends AppCompatActivity {
         super.onResume();
         page=1;
     }
+
     /**
      * 获取数据
      *
      * @return
      */
-    private List<MultipleItemBean> initListData(boolean isLoad) {
-        if (!isLoad)data = new ArrayList<>();
+    private List<CollectItemBean> initListData(boolean isLoad) {
+        if (isLoad)dataList.clear();
         String token = preferences.getString("token","");
         HashMap map = new HashMap();
         map.put("page",String.valueOf(page));
-        map.put("pageSize","50");
-        map.put("collectUserid",user.getUserId());
-//        map.put(headers[index]+"Program",this.tabType);
-        MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.collect_list, new JSONObject(map),
+        map.put("pageSize","20");
+        MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.browse_list, new JSONObject(map),
                 new Response.Listener() {
                     @Override
                     public void onResponse(Object response) {
@@ -181,13 +202,11 @@ public class MyHistoryActivity extends AppCompatActivity {
                                 }
                                 for (int i = 0; i < dataArray.length(); i++) {
                                     JSONObject dataObject = dataArray.getJSONObject(i);
-                                    MultipleItemBean multipleItemBean = new MultipleItemBean();
-                                    multipleItemBean.setTitle(dataObject.getString("collectTopicid"));
-                                    multipleItemBean.setTitle(dataObject.getString("topicTitle"));
-                                    data.add(multipleItemBean);
-                                    Log.d("data", multipleItemBean.toString());
+                                    CollectItemBean collectItemBean = new Gson().fromJson(dataObject.toString(), CollectItemBean.class);
+                                    dataList.add(collectItemBean);
+                                    Log.d("collectItemBean", collectItemBean.toString());
                                 }
-//                                refreshData(data, data);
+                                collectAdapter.notifyDataSetChanged();
                             }
                         } catch (Exception e) {
                             Log.i("加载列表错误",e.toString());
@@ -207,6 +226,6 @@ public class MyHistoryActivity extends AppCompatActivity {
                 return headers;
             }
         });
-        return data;
+        return dataList;
     }
 }
