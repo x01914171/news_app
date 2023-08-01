@@ -106,7 +106,7 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
     private String link;
     private String uuid;
     //comment
-    private String data;
+    private JSONArray data;
     private Gson gson;
     private boolean isReply = false;
     private boolean isChildReply = false;
@@ -220,7 +220,7 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
         // 输入参数
         map.put("targetId",uuid);
         map.put("content",reply.reply );
-        map.put("targetType",0);
+        map.put("targetType","3");
         MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.addComment, new JSONObject(map),
                 new Response.Listener() {
                     @Override
@@ -350,6 +350,7 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
                 }
             }
         });
+        commentView = findViewById(R.id.myCommentView);
         commentView.setViewStyleConfigurator(new DefaultViewStyleConfigurator(this));
         ViewGroup.LayoutParams lp = new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         TextView tv1 = new TextView(this);
@@ -492,7 +493,7 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
         HashMap map = new HashMap();
         map.put("status",1);
         map.put("targetId",uuid);
-        map.put("targetType",0);
+        map.put("targetType","3");
         MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.add_collect, new JSONObject(map),
                 new Response.Listener() {
                     @Override
@@ -526,7 +527,7 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
         HashMap map = new HashMap();
         map.put("status",1);
         map.put("targetId",uuid);
-        map.put("targetType",0);
+        map.put("targetType","3");
         MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.add_like, new JSONObject(map),
                 new Response.Listener() {
                     @Override
@@ -892,7 +893,7 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
 
         @Override
         public void refreshing() {
-            load(IP + "?uuid="+uuid, 2);
+//            load(IP + "?uuid="+uuid, 2);
         }
 
         @Override
@@ -917,7 +918,7 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
         @Override
         public void loading(int currentPage, int willLoadPage, boolean isLoadedAllPages) {
             if (!isLoadedAllPages) {
-                load(IP + "?uuid="+uuid, 2);;
+//                load(IP + "?uuid="+uuid, 2);;
             }
         }
 
@@ -942,7 +943,7 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
         public void loading(DefaultCommentModel.Comment.Reply reply, int willLoadPage) {
             //在默认回复数据模型中，kid作为父级索引
             //为了扩展性，把对应的具体模型传了出来，可根据具体需求具体使用
-            load(IP + "/api?do=gr&kid=" + reply.getKid() + "&currentPage=" + willLoadPage, 4);
+//            load(IP + "/api?do=gr&kid=" + reply.getKid() + "&currentPage=" + willLoadPage, 4);
         }
 
         @Override

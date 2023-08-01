@@ -173,7 +173,7 @@ public class DocumentsDisplayActivity extends AppCompatActivity {
         // 输入参数
         map.put("targetId",uuid);
         map.put("content",reply.reply );
-        map.put("targetType",0);
+        map.put("targetType","0");
         MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.addComment, new JSONObject(map),
                 new Response.Listener() {
                     @Override
@@ -439,7 +439,7 @@ public class DocumentsDisplayActivity extends AppCompatActivity {
         HashMap map = new HashMap();
         map.put("status",1);
         map.put("targetId",uuid);
-        map.put("targetType",0);
+        map.put("targetType","0");
         MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.add_collect, new JSONObject(map),
                 new Response.Listener() {
                     @Override
@@ -473,7 +473,7 @@ public class DocumentsDisplayActivity extends AppCompatActivity {
         HashMap map = new HashMap();
         map.put("status",1);
         map.put("targetId",uuid);
-        map.put("targetType",0);
+        map.put("targetType","0");
         MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.add_like, new JSONObject(map),
             new Response.Listener() {
                 @Override
@@ -615,9 +615,9 @@ public class DocumentsDisplayActivity extends AppCompatActivity {
     }
     private void getLikeID(){
         HashMap map = new HashMap();
-        map.put( "targetId",uuid);
-        map.put( "page",0);
-        map.put( "pageSize", 50);
+        map.put("targetId",uuid);
+        map.put("page",0);
+        map.put("pageSize", 50);
         MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.like_list, new JSONObject(map),
                 new Response.Listener() {
                     @Override

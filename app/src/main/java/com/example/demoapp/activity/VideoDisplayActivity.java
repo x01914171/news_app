@@ -113,7 +113,7 @@ public class VideoDisplayActivity extends AppCompatActivity {
 
     //comment
     private CommentView commentView;
-    private String data;
+    private JSONArray data;
     private Gson gson;
     private EditText editor;
     private Button button;
@@ -197,7 +197,7 @@ public class VideoDisplayActivity extends AppCompatActivity {
         // 输入参数
         map.put("targetId",uuid);
         map.put("content",reply.reply );
-        map.put("targetType",0);
+        map.put("targetType","2");
         MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.addComment, new JSONObject(map),
                 new Response.Listener() {
                     @Override
@@ -372,6 +372,7 @@ public class VideoDisplayActivity extends AppCompatActivity {
                 }
             }
         });
+        commentView = findViewById(R.id.myCommentView);
         commentView.setViewStyleConfigurator(new DefaultViewStyleConfigurator(this));
         ViewGroup.LayoutParams lp = new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         TextView tv1 = new TextView(this);
@@ -545,7 +546,7 @@ public class VideoDisplayActivity extends AppCompatActivity {
         HashMap map = new HashMap();
         map.put("status",1);
         map.put("targetId",uuid);
-        map.put("targetType",0);
+        map.put("targetType","2");
         MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.add_collect, new JSONObject(map),
                 new Response.Listener() {
                     @Override
@@ -579,7 +580,7 @@ public class VideoDisplayActivity extends AppCompatActivity {
         HashMap map = new HashMap();
         map.put("status",1);
         map.put("targetId",uuid);
-        map.put("targetType",0);
+        map.put("targetType","2");
         MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.add_like, new JSONObject(map),
                 new Response.Listener() {
                     @Override

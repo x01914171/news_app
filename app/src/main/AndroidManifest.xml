@@ -19,10 +19,12 @@
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="true">
         <activity
+            android:name=".activity.SearchInfoActivity"
+            android:exported="false" />
+        <activity
             android:name=".activity.MyAgreeActivity"
             android:exported="false"
-            android:theme="@style/AppTheme.Base"
-            />
+            android:theme="@style/AppTheme.Base" />
         <activity
             android:name=".activity.MyHistoryActivity"
             android:exported="false"
