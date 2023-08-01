@@ -19,7 +19,7 @@
 
         </ImageView>
 
-        <FrameLayout
+        <RelativeLayout
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
             android:layout_centerHorizontal="true">
@@ -34,10 +34,17 @@
                 app:queryHint="输入关键词"
                 android:focusable="false"
                 android:iconifiedByDefault="true"
+                android:layout_centerInParent="true"
                 />
 
+            <ListView
+                android:id="@+id/listview"
+                android:layout_below="@id/searchview"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
 
 
-        </FrameLayout>
+
+        </RelativeLayout>
     </RelativeLayout>
 </LinearLayout>

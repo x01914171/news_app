@@ -9,6 +9,7 @@
         <item name="android:windowBackground">@color/tab_background</item>
         <item name="android:textColorPrimary">@android:color/white</item>
         <item name="android:fitsSystemWindows">true</item>
+        <item name="android:windowSoftInputMode">adjustPan</item>
     </style>
 
     <style name="AppTheme.Image" parent="Theme.AppCompat.NoActionBar">

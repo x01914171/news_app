@@ -38,7 +38,6 @@
             android:theme="@style/AppTheme.Base">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
@@ -86,7 +85,11 @@
         <activity
             android:name=".activity.MainActivity"
             android:exported="false"
-            android:theme="@style/AppTheme.Base" />
+            android:theme="@style/AppTheme.Base"
+
+
+
+            />
 
         <service android:name=".myplayer.ExoPlayerService" />
     </application>
