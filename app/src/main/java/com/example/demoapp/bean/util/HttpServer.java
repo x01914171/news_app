@@ -127,8 +127,4 @@ public class HttpServer {
         in.close();
         return out.toString();
     }
-
-
-
-
 }

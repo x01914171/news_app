@@ -76,4 +76,6 @@ public class URLs {
     public static String add_reply = host+"/bqComment/addReply";
     // 回复内容
     public static String reply_list = host+ "/bqComment/replyList";
+
+    public static String searchall = host+ "/status/searchAll";
 }
