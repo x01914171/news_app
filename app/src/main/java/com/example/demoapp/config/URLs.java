@@ -69,11 +69,11 @@ public class URLs {
 
 
     // 评论内容
-    public static String getCommentsByUuid = "/bqComment/commentList";
+    public static String comment_list = host+"/bqComment/commentList";
     // 添加评论
     public static String addComment = host+"/bqComment/addComment";
     // 添加回复
     public static String add_reply = host+"/bqComment/addReply";
     // 回复内容
-    public static String get_reply_list = host+ "/bqComment/replyList";
+    public static String reply_list = host+ "/bqComment/replyList";
 }

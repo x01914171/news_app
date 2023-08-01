@@ -44,7 +44,7 @@ public class ArticleProvider extends BaseItemProvider<MultipleItemBean> {
             descView.setText(desc);
         }
 //        authorView.setText(multipleItemBean.getAuthor());
-        likecount.setText(multipleItemBean.getAgree()+" 赞");
+        likecount.setText(String.valueOf(multipleItemBean.getAgree()));
         baseViewHolder.setText(R.id.date, multipleItemBean.getCreateTime().split(" ")[0]);
     }
 }

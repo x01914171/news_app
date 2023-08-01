@@ -6,17 +6,21 @@
     <com.youth.banner.Banner xmlns:app="http://schemas.android.com/apk/res-auto"
         android:id="@+id/banner"
         android:layout_width="match_parent"
-        android:layout_height="150dp" />
+        android:layout_height="200dp" />
 
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignBottom="@+id/banner"
-        android:padding="5dp">
-        <TextView
+        android:layout_marginTop="5dp"
+        android:background="@color/fragment_background"
+>        <TextView
             android:id="@+id/title"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="#000000"/>
+            android:textColor="#000000"
+            android:textStyle="bold"
+            android:layout_marginHorizontal="15dp"
+            />
     </RelativeLayout>
 </RelativeLayout>

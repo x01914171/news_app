@@ -136,7 +136,7 @@ public class StartAnimationActivity extends AppCompatActivity {
                                 editor.putString("user",new Gson().toJson(user));
                                 editor.putString("token",user.getToken());
                                 editor.apply();
-                                Toast.makeText(mContext, "欢迎你,"+user.getNickName(), Toast.LENGTH_SHORT).show();
+                                Toast.makeText(mContext, "欢迎你， "+user.getNickName(), Toast.LENGTH_SHORT).show();
                             }else{
                                 Toast.makeText(mContext, "系统出错，请联系后台管理员", Toast.LENGTH_SHORT).show();
                             }
@@ -144,7 +144,7 @@ public class StartAnimationActivity extends AppCompatActivity {
                     }, new Response.ErrorListener() {
                 @Override
                 public void onErrorResponse(VolleyError error) {
-                    Toast.makeText(mContext, "网络出错", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(mContext, "网络出错，请联系管理员", Toast.LENGTH_SHORT).show();
                 }
             }));
         }

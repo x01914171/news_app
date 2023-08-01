@@ -11,6 +11,14 @@
         android:paddingHorizontal="10dp"
         android:paddingVertical="5dp">
         <!--设置-->
+        <ImageView
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:src="@drawable/ic_logo"
+            >
+
+        </ImageView>
+
         <FrameLayout
             android:layout_width="wrap_content"
             android:layout_height="match_parent"

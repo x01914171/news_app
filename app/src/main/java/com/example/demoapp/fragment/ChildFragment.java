@@ -80,6 +80,7 @@ public class ChildFragment extends Fragment {
     private User user;
     private MultipleItemBean oneMultipleItemBean;
     private int mposition;
+    private TextView bannertitle;
 
     private boolean isLiked,isCollected;
     ActivityResultLauncher<Intent> activityLauncher;
@@ -115,14 +116,14 @@ public class ChildFragment extends Fragment {
                     if (result.getResultCode() == Activity.RESULT_OK) {
                         Intent data = result.getData();
                         // 处理返回的结果
-                        isLiked = data.getBooleanExtra("isLiked", false);
-                        isCollected = data.getBooleanExtra("isCollected", false);
+                        isLiked = data.getBooleanExtra("isLike", false);
+                        isCollected = data.getBooleanExtra("isCollect", false);
                         if (oneMultipleItemBean.getIsAgree() != (isLiked ? 1 : 0)) {
-                            oneMultipleItemBean.setAgree(isLiked ? 1 : 0);
+                            oneMultipleItemBean.setIsAgree(isLiked ? 1 : 0);
                             dataList.set(mposition, oneMultipleItemBean);
                         }
                         if (oneMultipleItemBean.getIsCollect() != (isCollected?1:0)) {
-                            oneMultipleItemBean.setCollect(isCollected?1:0);
+                            oneMultipleItemBean.setIsCollect(isCollected?1:0);
                             dataList.set(mposition, oneMultipleItemBean);
                         }
                     }
@@ -185,7 +186,8 @@ public class ChildFragment extends Fragment {
         //初始化Banner视图与控件
         View headView = LayoutInflater.from(mContext).inflate(R.layout.banner_layout, recycler_view, false);
         banner = headView.findViewById(R.id.banner);
-        TextView title = headView.findViewById(R.id.title);
+        bannertitle = headView.findViewById(R.id.title);
+
         //添加Banner头部
         providerAdapter.setHeaderView(headView);
         //bannerList初始化
@@ -207,7 +209,7 @@ public class ChildFragment extends Fragment {
 
             @Override
             public void onPageSelected(int position) {
-                title.setText(bannerList.get(position).getTitle());
+                bannertitle.setText(bannerList.get(position).getTitle());
             }
 
             @Override
@@ -218,8 +220,9 @@ public class ChildFragment extends Fragment {
         banner.setOnBannerListener(new OnBannerListener() {
             @Override
             public void OnBannerClick(Object data, int position) {
-                MultipleItemBean oneMultipleItemBean = (MultipleItemBean) data;
-
+                oneMultipleItemBean = (MultipleItemBean) data;
+                mposition = position;
+                changeView(oneMultipleItemBean);
             }
         });
     }
@@ -229,6 +232,7 @@ public class ChildFragment extends Fragment {
         bannerList.clear();
         bannerList.addAll(data);
         myBannerAdapter.notifyDataSetChanged();
+        bannertitle.setText(bannerList.get(0).getTitle());
         //recycleView数据刷新
         dataList.clear();
         dataList.addAll(bannerData);

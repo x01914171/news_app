@@ -1,9 +1,24 @@
 package com.example.demoapp.bean.util;
 
+import android.content.Context;
 import android.os.Handler;
 import android.os.Message;
+import android.util.Log;
+import android.widget.Toast;
 
+import com.airbnb.lottie.animation.content.Content;
+import com.android.volley.AuthFailureError;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.example.demoapp.bean.User;
+import com.example.demoapp.config.URLs;
+import com.example.demoapp.vollley.MySingleton;
+import com.google.gson.Gson;
 import com.jidcoo.android.widget.commentview.defaults.DefaultCommentModel;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -11,6 +26,8 @@ import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.ProtocolException;
 import java.net.URL;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -18,15 +35,44 @@ public class HttpServer {
     public static final String IP = "http://8.130.117.66:8888//comment/getCommentsByUuid";
     public static ExecutorService threadPool = Executors.newSingleThreadExecutor();
 
-    public static void getData(final String url, final Handler handler, final int code) {
-        threadPool.execute(new Runnable() {
+    public static void getData(final Handler handler, final int code, Context context,String id,String token) {
+        HashMap map = new HashMap();
+        map.put("page",0);
+        map.put("pageSize", 10);
+        map.put("targetId",id);
+        MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.comment_list, new JSONObject(map),
+                new Response.Listener() {
+                    @Override
+                    public void onResponse(Object response) {
+                        try {
+                            JSONObject jsonObject = new JSONObject(response.toString());
+                            int codes = jsonObject.getInt("code");
+                            if (codes == 200) {
+                                JSONObject jdata = jsonObject.getJSONObject("data");
+                                // 从JSONObject中获取"data"字段对应的JSONArray
+                                JSONArray dataArray = jdata.getJSONArray("records");
+                                Message msg = Message.obtain();
+                                msg.what = code;
+                                msg.obj = dataArray;
+                                handler.sendMessage(msg);
+                            }
+                        } catch (Exception e) {
+                            Log.i("getdata出现错误",e.toString());
+                            e.printStackTrace();
+                        }
+
+                    }
+                }, new Response.ErrorListener() {
             @Override
-            public void run() {
-                String data = get(url);
-                Message msg = Message.obtain();
-                msg.what = code;
-                msg.obj = data;
-                handler.sendMessage(msg);
+            public void onErrorResponse(VolleyError error) {
+                Toast.makeText(context, "网络出错", Toast.LENGTH_SHORT).show();
+            }
+        }){
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("token", token);
+                return headers;
             }
         });
     }
@@ -81,4 +127,8 @@ public class HttpServer {
         in.close();
         return out.toString();
     }
+
+
+
+
 }
