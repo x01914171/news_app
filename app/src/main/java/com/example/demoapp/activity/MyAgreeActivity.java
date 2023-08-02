@@ -86,8 +86,8 @@ public class MyAgreeActivity extends AppCompatActivity {
         smartRefreshLayout.setOnRefreshListener(new OnRefreshListener() {
             @Override
             public void onRefresh(RefreshLayout smartRefreshLayout) {
-                initListData(true);
                 page=1;
+                initListData(true);
                 smartRefreshLayout.finishRefresh();//传入false表示刷新失败
                 Toast.makeText(mContext, "刷新成功", Toast.LENGTH_SHORT).show();
             }
