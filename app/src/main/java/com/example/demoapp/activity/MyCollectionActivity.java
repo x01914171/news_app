@@ -184,6 +184,7 @@ public class MyCollectionActivity extends AppCompatActivity {
         HashMap map = new HashMap();
         map.put("page",String.valueOf(page));
         map.put("pageSize","20");
+        map.put("status","1");
         MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.collect_list, new JSONObject(map),
                 new Response.Listener() {
                     @Override
