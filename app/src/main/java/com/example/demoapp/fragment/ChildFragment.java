@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Bundle;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -310,6 +311,13 @@ public class ChildFragment extends Fragment {
 
     // 视图跳转
     private void changeView(MultipleItemBean oneMultipleItemBean){
+        if (oneMultipleItemBean.isSource().equals("1")){
+            Uri uri = Uri.parse(oneMultipleItemBean.getLink());
+            Intent intent = new Intent();
+            intent.setAction("android.intent.action.VIEW");
+            intent.setData(uri);
+            startActivity(intent);
+        } else{
         String html = oneMultipleItemBean.getLink();
         String name = oneMultipleItemBean.getId();
         Intent i = new Intent();
@@ -320,11 +328,10 @@ public class ChildFragment extends Fragment {
                 break;
             case 1:
                 i = new Intent(mContext, InformationDisplayActivity.class);
-
                 break;
             case 2:
                 i = new Intent(mContext, VideoDisplayActivity.class);
-                                break;
+                break;
             case 3:
                 i = new Intent(mContext, AudioPlayActivity.class);
                 break;
@@ -334,7 +341,8 @@ public class ChildFragment extends Fragment {
         i.putExtra("LINK", html);
         i.putExtra("NAME", name);
         addbrowse(oneMultipleItemBean.getId());
-        activityLauncher.launch(i);
+            activityLauncher.launch(i);
+        }
 
     }
 

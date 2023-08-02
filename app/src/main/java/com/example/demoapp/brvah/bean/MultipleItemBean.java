@@ -37,9 +37,9 @@ public class MultipleItemBean implements MultiItemEntity {
     private String title;
     private String subtitle;
     private String link;
-    private boolean status;
-    private boolean source;
-    private boolean delFlag;
+    private String status;
+    private String source;
+    private String delFlag;
     private int agree;
     private int collect;
     private int comment;
@@ -48,7 +48,7 @@ public class MultipleItemBean implements MultiItemEntity {
     private String updateTime;
     private String createBy;
     private String updateBy;
-    private boolean download;
+    private String download;
     private int isAgree;
     private int isCollect;
 
@@ -109,27 +109,27 @@ public class MultipleItemBean implements MultiItemEntity {
         this.link = link;
     }
 
-    public boolean isStatus() {
+    public String isStatus() {
         return status;
     }
 
-    public void setStatus(boolean status) {
+    public void setStatus(String status) {
         this.status = status;
     }
 
-    public boolean isSource() {
+    public String isSource() {
         return source;
     }
 
-    public void setSource(boolean source) {
+    public void setSource(String source) {
         this.source = source;
     }
 
-    public boolean isDelFlag() {
+    public String isDelFlag() {
         return delFlag;
     }
 
-    public void setDelFlag(boolean delFlag) {
+    public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }
 
@@ -197,11 +197,11 @@ public class MultipleItemBean implements MultiItemEntity {
         this.updateBy = updateBy;
     }
 
-    public boolean isDownload() {
+    public String isDownload() {
         return download;
     }
 
-    public void setDownload(boolean download) {
+    public void setDownload(String download) {
         this.download = download;
     }
 
