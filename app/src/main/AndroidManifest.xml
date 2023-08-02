@@ -20,7 +20,9 @@
         android:usesCleartextTraffic="true">
         <activity
             android:name=".activity.SearchInfoActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/AppTheme.Base"
+            />
         <activity
             android:name=".activity.MyAgreeActivity"
             android:exported="false"

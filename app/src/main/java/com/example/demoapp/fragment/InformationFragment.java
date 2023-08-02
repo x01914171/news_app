@@ -1,22 +1,26 @@
 package com.example.demoapp.fragment;
 
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.SearchView;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.widget.ViewPager2;
 
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Toast;
 
 import com.example.demoapp.R;
+import com.example.demoapp.activity.SearchInfoActivity;
 import com.example.demoapp.config.URLs;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
@@ -48,6 +52,7 @@ public class InformationFragment extends Fragment {
     SmartRefreshLayout smartRefreshLayout;
     private int currentPage;
     private int selectedIndex;
+    private SearchView searchview;
 
 
     public InformationFragment() {
@@ -127,6 +132,25 @@ public class InformationFragment extends Fragment {
             ChildFragment currentFragment = (ChildFragment) fragmentList.get(selectedIndex);
             currentFragment.loadMoreData();
             smartRefreshLayout.finishLoadMore();//传入false表示加载失败
+        });
+
+        View view1=(View)view.findViewById(R.id.toptoolbar);
+        searchview = view1.findViewById(R.id.searchview);
+        searchview.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextChange(String queryText) {
+                return false;
+            }
+
+            @Override
+            public boolean onQueryTextSubmit(String queryText) {
+                Log.d("submit", "onKey: ");
+                //更新新的数组信息
+                Intent i = new Intent(mContext, SearchInfoActivity.class);
+                i.putExtra("keyword",queryText);
+                mContext.startActivity(i);
+                return true;
+            }
         });
 
     }

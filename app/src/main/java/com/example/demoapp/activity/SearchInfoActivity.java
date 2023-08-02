@@ -3,21 +3,28 @@ package com.example.demoapp.activity;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.SearchView;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.view.MenuItemCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.Toast;
 
 import com.android.volley.AuthFailureError;
+import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
@@ -46,30 +53,33 @@ import java.util.Map;
 
 public class SearchInfoActivity extends AppCompatActivity {
     //适配器
-    SmartRefreshLayout smartRefreshLayout;
     private SharedPreferences preferences;
     private Context mContext;
     private User user;
-    private int page;
     //recyclerView
     private RecyclerView recyclerView;
     //数据列表
     private List<CollectItemBean> dataList;
     //适配器
     private CollectAdapter collectAdapter;
-    private ListView listview;
+    private String keyword;
+
+    private SearchView searchview;
+    private ImageView back;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_search_info);
         preferences = getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
         user = new Gson().fromJson(preferences.getString("user",""),User.class);
-        smartRefreshLayout = findViewById(R.id.smartRefreshLayout);
         mContext = this;
-        page=1;
         //recyclerView
         recyclerView = findViewById(R.id.recycler_view);
 
+        Bundle extras = getIntent().getExtras();
+        if (extras != null) {
+            keyword = extras.getString("keyword");
+        }
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         ActionBar bar = getSupportActionBar();
@@ -79,30 +89,37 @@ public class SearchInfoActivity extends AppCompatActivity {
         }
 
         initRecyclerView();
-        initListData(true);
+        initListData(keyword);
 
         //刷新监听
-        MaterialHeader materialHeader = (MaterialHeader) smartRefreshLayout.getRefreshHeader();
-        materialHeader.setColorSchemeColors(getResources().getColor(R.color.theme_color));
-        smartRefreshLayout.setOnRefreshListener(new OnRefreshListener() {
-            @Override
-            public void onRefresh(RefreshLayout smartRefreshLayout) {
-                initListData(true);
-                page=1;
-                smartRefreshLayout.finishRefresh();//传入false表示刷新失败
-                Toast.makeText(mContext, "刷新成功", Toast.LENGTH_SHORT).show();
-            }
-        });
-        smartRefreshLayout.setOnLoadMoreListener(new OnLoadMoreListener() {
-            @Override
-            public void onLoadMore(RefreshLayout smartRefreshLayout) {
-                page++;
-                initListData(false);
-                smartRefreshLayout.finishLoadMore();//传入false表示加载失败
-            }
-        });
+        View toptoolbar = findViewById(R.id.toptoolbar);
+        searchview = toptoolbar.findViewById(R.id.searchview);
+        back = toptoolbar.findViewById(R.id.image);
 
+        searchview.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextChange(String queryText) {
+                return false;
+            }
+
+            @Override
+            public boolean onQueryTextSubmit(String queryText) {
+                Log.d("submit", "onKey: ");
+                //更新新的数组信息
+                keyword=queryText;
+                initListData(queryText);
+                return true;
+            }
+        });
+        back.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                finish();
+            }
+        });
+        searchview.setQuery(keyword,false);
     }
+
 
     /**
      * 初始化RecyclerView
@@ -156,36 +173,18 @@ public class SearchInfoActivity extends AppCompatActivity {
         });
     }
 
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case android.R.id.home:
-                onBackPressed();
-                return true;
-        }
-        return super.onOptionsItemSelected(item);
-    }
-
-    // 再次进入刷新页数
-    @Override
-    protected void onResume() {
-        super.onResume();
-        page=1;
-    }
-
     /**
      * 获取数据
      *
      * @return
      */
-    private List<CollectItemBean> initListData(boolean isLoad) {
-        if (isLoad)dataList.clear();
-        String token = preferences.getString("token","");
-        HashMap map = new HashMap();
-        map.put("page",String.valueOf(page));
-        map.put("pageSize","20");
-        map.put("collectUserid",user.getUserId());
-        MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.collect_list, new JSONObject(map),
+    private List<CollectItemBean> initListData(String keyword) {
+        Log.d("搜索", "getSearchInfo: ");
+        dataList.clear();
+        Uri.Builder builder = Uri.parse(URLs.searchall).buildUpon();
+        builder.appendQueryParameter("title", keyword);
+        String url = builder.build().toString();
+        MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(Request.Method.GET,url, null,
                 new Response.Listener() {
                     @Override
                     public void onResponse(Object response) {
@@ -193,24 +192,19 @@ public class SearchInfoActivity extends AppCompatActivity {
                             JSONObject jsonObject = new JSONObject(response.toString());
                             int code = jsonObject.getInt("code");
                             if (code == 200) {
-                                JSONObject jdata = jsonObject.getJSONObject("data");
-                                // 从JSONObject中获取"data"字段对应的JSONArray
-                                JSONArray dataArray = jdata.getJSONArray("records");
-                                // 遍历JSONArray并解析每个对象
-                                if (dataArray.length()==0) {
-                                    Toast.makeText(mContext, "没有更多数据了", Toast.LENGTH_SHORT).show();
-                                    return;
-                                }
+                                JSONArray dataArray = jsonObject.getJSONArray("data");
                                 for (int i = 0; i < dataArray.length(); i++) {
                                     JSONObject dataObject = dataArray.getJSONObject(i);
                                     CollectItemBean collectItemBean = new Gson().fromJson(dataObject.toString(), CollectItemBean.class);
+                                    collectItemBean.setTargetId(collectItemBean.getId());
+                                    collectItemBean.setUpdateTime(collectItemBean.getCreateTime());
                                     dataList.add(collectItemBean);
                                     Log.d("collectItemBean", collectItemBean.toString());
                                 }
                                 collectAdapter.notifyDataSetChanged();
                             }
                         } catch (Exception e) {
-                            Log.i("加载列表错误",e.toString());
+                            Log.i("dochangeLike出现错误",e.toString());
                             e.printStackTrace();
                         }
                     }
@@ -223,10 +217,20 @@ public class SearchInfoActivity extends AppCompatActivity {
             @Override
             public Map<String, String> getHeaders() throws AuthFailureError {
                 Map<String, String> headers = new HashMap<>();
-                headers.put("token", token);
+                headers.put("token", user.getToken());
                 return headers;
             }
         });
         return dataList;
     }
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        switch (item.getItemId()) {
+            case android.R.id.home:
+                onBackPressed();
+                return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
 }

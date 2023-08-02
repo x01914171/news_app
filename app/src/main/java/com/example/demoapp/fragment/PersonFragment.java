@@ -12,6 +12,7 @@ import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.appcompat.widget.SearchView;
 import androidx.fragment.app.Fragment;
 
 import com.example.demoapp.R;
@@ -53,6 +54,7 @@ public class PersonFragment extends Fragment {
     // 信息传递
     private SharedPreferences preferences;
     private View view;
+    private SearchView searchview;
     public PersonFragment() {
         // Required empty public constructor
     }

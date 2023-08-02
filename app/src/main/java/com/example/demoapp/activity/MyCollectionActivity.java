@@ -112,8 +112,6 @@ public class MyCollectionActivity extends AppCompatActivity {
         // 初始化RecyclerView
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         //设置分割线
-        // recyclerView.addItemDecoration(new RecycleViewDivider(
-        //         this, LinearLayoutManager.VERTICAL, R.drawable.divider_mileage));
         //初始化数据
         dataList = new ArrayList<>();
         //初始化适配器
@@ -138,10 +136,11 @@ public class MyCollectionActivity extends AppCompatActivity {
                 switch (index){
                     case 0:
                         i = new Intent(mContext, DocumentsDisplayActivity.class);
+//                        i.putExtra("downloadEnable",oneMultipleItemBean.isEnabled());
                         break;
                     case 1:
                         i = new Intent(mContext, InformationDisplayActivity.class);
-//                        i.putExtra("downloadEnable",oneMultipleItemBean.isEnabled());
+
                         break;
                     case 2:
                         i = new Intent(mContext, VideoDisplayActivity.class);

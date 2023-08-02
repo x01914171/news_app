@@ -13,7 +13,7 @@
         android:orientation="vertical">
         <!-- 顶部工具栏-->
         <include
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:id="@+id/toptoolbar"
             layout="@layout/toptoolbar"
             android:visibility="visible"
