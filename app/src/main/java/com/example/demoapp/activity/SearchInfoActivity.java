@@ -201,6 +201,8 @@ public class SearchInfoActivity extends AppCompatActivity {
                                     dataList.add(collectItemBean);
                                     Log.d("collectItemBean", collectItemBean.toString());
                                 }
+                                if (dataList.size()==0)
+                                    Toast.makeText(mContext, "没有搜索到相关内容", Toast.LENGTH_SHORT).show();
                                 collectAdapter.notifyDataSetChanged();
                             }
                         } catch (Exception e) {
