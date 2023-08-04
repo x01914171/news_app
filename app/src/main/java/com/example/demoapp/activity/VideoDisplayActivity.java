@@ -210,7 +210,7 @@ public class VideoDisplayActivity extends AppCompatActivity {
                             int code = jsonObject.getInt("code");
                             if (code == 200){
                                 Toast.makeText(context, "评论成功", Toast.LENGTH_SHORT).show();
-//                                load( 1);
+                                load( 1);
                             }else{
                                 Toast.makeText(context, "评论失败", Toast.LENGTH_SHORT).show();
                             }
@@ -245,14 +245,13 @@ public class VideoDisplayActivity extends AppCompatActivity {
         setHintKeyboardView(getWindow().getDecorView());
         Bundle extras = getIntent().getExtras();
         if (extras != null) {
-            link = URLs.host+extras.getString("LINK");
+            link = URLs.host+"/videos"+extras.getString("LINK");
             uuid = extras.getString("NAME");
             isCollect= (extras.getInt("isCollected")!=0)?true:false;
             isLike = (extras.getInt("isLiked")!=0)?true:false;
         }
 
         // comment
-        gson = new Gson();
         editor = findViewById(R.id.reply_editor);
         button = findViewById(R.id.sendReply);
         //用户信息

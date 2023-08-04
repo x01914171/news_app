@@ -270,12 +270,15 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
         //
         Bundle extras = getIntent().getExtras();
         if (extras != null) {
-            link = URLs.host+extras.getString("LINK");
+            link = URLs.host+"/audios"+extras.getString("LINK");
             uuid = extras.getString("NAME");
             isCollect= (extras.getInt("isCollected")!=0)?true:false;
             isLike = (extras.getInt("isLiked")!=0)?true:false;
         }
-
+        //用户信息
+        //获取用户信息
+        preferences = getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
+        user = new Gson().fromJson(preferences.getString("user",""), User.class);
         initWidget();
         //获取点赞收藏状态与ID
         getLikeID();
@@ -283,11 +286,8 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
         ivCover.setImageResource(R.drawable.image_01);
 
         // comment
-        gson = new Gson();
-        //用户信息
-        //获取用户信息
-        preferences = getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
-        user = gson.fromJson(preferences.getString("user",""), User.class);
+
+
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         ActionBar bar = getSupportActionBar();
@@ -512,7 +512,7 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
                 }, new Response.ErrorListener() {
             @Override
             public void onErrorResponse(VolleyError error) {
-                Toast.makeText(context, "网络出错", Toast.LENGTH_SHORT).show();
+                Toast.makeText(context, "addcollect网络出错", Toast.LENGTH_SHORT).show();
             }
         }){
             @Override
@@ -546,7 +546,7 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
                 }, new Response.ErrorListener() {
             @Override
             public void onErrorResponse(VolleyError error) {
-                Toast.makeText(context, "网络出错", Toast.LENGTH_SHORT).show();
+                Toast.makeText(context, "addlike网络出错", Toast.LENGTH_SHORT).show();
             }
         }){
             @Override
@@ -581,7 +581,7 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
                 }, new Response.ErrorListener() {
             @Override
             public void onErrorResponse(VolleyError error) {
-                Toast.makeText(context, "网络出错", Toast.LENGTH_SHORT).show();
+                Toast.makeText(context, "changeCollect网络出错", Toast.LENGTH_SHORT).show();
             }
         }){
             @Override
@@ -615,7 +615,7 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
                 }, new Response.ErrorListener() {
             @Override
             public void onErrorResponse(VolleyError error) {
-                Toast.makeText(context, "网络出错", Toast.LENGTH_SHORT).show();
+                Toast.makeText(context, "changeLike网络出错", Toast.LENGTH_SHORT).show();
             }
         }){
             @Override
@@ -656,7 +656,7 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
                 }, new Response.ErrorListener() {
             @Override
             public void onErrorResponse(VolleyError error) {
-                Toast.makeText(context, "网络出错", Toast.LENGTH_SHORT).show();
+                Toast.makeText(context, "getCollectID网络出错", Toast.LENGTH_SHORT).show();
             }
         }){
             @Override
@@ -696,7 +696,7 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
                 }, new Response.ErrorListener() {
             @Override
             public void onErrorResponse(VolleyError error) {
-                Toast.makeText(context, "网络出错", Toast.LENGTH_SHORT).show();
+                Toast.makeText(context, "getLikeID网络出错", Toast.LENGTH_SHORT).show();
             }
         }){
             @Override

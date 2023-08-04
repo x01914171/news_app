@@ -185,7 +185,7 @@ public class DocumentsDisplayActivity extends AppCompatActivity {
                             int code = jsonObject.getInt("code");
                             if (code == 200){
                                 Toast.makeText(context, "评论成功", Toast.LENGTH_SHORT).show();
-//                                load( 1);
+                                load( 1);
                             }else{
                                 Toast.makeText(context, "评论失败", Toast.LENGTH_SHORT).show();
                             }

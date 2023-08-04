@@ -260,6 +260,7 @@ public class ChildFragment extends Fragment {
         HashMap map = new HashMap();
         map.put("page",String.valueOf(page));
         map.put("pageSize","15");
+        map.put("status","1");
         map.put("tabType",this.tabType);
         MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(url, new JSONObject(map),
                 new Response.Listener() {
@@ -311,7 +312,7 @@ public class ChildFragment extends Fragment {
 
     // 视图跳转
     private void changeView(MultipleItemBean oneMultipleItemBean){
-        if (oneMultipleItemBean.isSource().equals("1")){
+        if (oneMultipleItemBean.isSource().equals("1") && oneMultipleItemBean.getLink().startsWith("h")){
             Uri uri = Uri.parse(oneMultipleItemBean.getLink());
             Intent intent = new Intent();
             intent.setAction("android.intent.action.VIEW");

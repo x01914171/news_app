@@ -175,7 +175,7 @@ public class InformationDisplayActivity extends AppCompatActivity {
                             int code = jsonObject.getInt("code");
                             if (code == 200){
                                 Toast.makeText(context, "评论成功", Toast.LENGTH_SHORT).show();
-//                                load( 1);
+                                load( 1);
                             }else{
                                 Toast.makeText(context, "评论失败", Toast.LENGTH_SHORT).show();
                             }
@@ -216,7 +216,8 @@ public class InformationDisplayActivity extends AppCompatActivity {
             isCollect= (extras.getInt("isCollected")!=0)?true:false;
             isLike = (extras.getInt("isLiked")!=0)?true:false;
         }
-
+        preferences = getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
+        user = new Gson().fromJson(preferences.getString("user",""), User.class);
         // comment
         gson = new Gson();
         editor = findViewById(R.id.reply_editor);
@@ -226,8 +227,8 @@ public class InformationDisplayActivity extends AppCompatActivity {
         getLikeID();
         getCollectID();
         //获取用户信息
-        preferences = getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
-        user = new Gson().fromJson(preferences.getString("user",""), User.class);
+
+
 
         //改变图标
         if (isLike) {
