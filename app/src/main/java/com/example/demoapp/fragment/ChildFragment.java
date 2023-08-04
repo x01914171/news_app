@@ -325,9 +325,11 @@ public class ChildFragment extends Fragment {
             case 0:
                 i = new Intent(mContext, DocumentsDisplayActivity.class);
                 i.putExtra("downloadEnable",oneMultipleItemBean.isDownload());
+                html = oneMultipleItemBean.getRichText();
                 break;
             case 1:
                 i = new Intent(mContext, InformationDisplayActivity.class);
+                html = oneMultipleItemBean.getRichText();
                 break;
             case 2:
                 i = new Intent(mContext, VideoDisplayActivity.class);

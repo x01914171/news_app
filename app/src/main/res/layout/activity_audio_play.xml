@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:fitsSystemWindows='true'
-    android:layout_height="match_parent">
+    android:orientation="vertical"
+    android:layout_height="match_parent"
+    >
 
     <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/body"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:background="#ffffff"
         android:orientation="vertical">
 
@@ -70,7 +73,7 @@
             android:layout_width="200dp"
             android:layout_height="200dp"
             android:layout_gravity="center_horizontal"
-            android:layout_marginTop="110dp"
+            android:layout_marginTop="60dp"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toTopOf="parent"
@@ -159,10 +162,14 @@
         android:layout_gravity="bottom"
         android:id="@+id/myCommentView"
         android:layout_width="match_parent"
-        android:layout_height="150dp"
+        android:layout_height="0dp"
+        android:layout_below="@+id/body"
+        android:layout_above="@+id/bottomtoolbar"
         />
     <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+        android:id="@+id/bottomtoolbar"
         android:orientation="horizontal"
+        android:layout_alignParentBottom="true"
         android:layout_gravity="bottom"
         android:gravity="center|bottom"
         android:layout_width="match_parent"
@@ -234,7 +241,7 @@
             android:background="#00000000"
             android:src="@drawable/ic_share" />
     </LinearLayout>
-</FrameLayout>
+</RelativeLayout>
 
 
 

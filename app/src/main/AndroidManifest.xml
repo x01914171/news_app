@@ -88,9 +88,6 @@
             android:name=".activity.MainActivity"
             android:exported="false"
             android:theme="@style/AppTheme.Base"
-
-
-
             />
 
         <service android:name=".myplayer.ExoPlayerService" />

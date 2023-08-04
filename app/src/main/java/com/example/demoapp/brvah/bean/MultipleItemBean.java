@@ -51,7 +51,15 @@ public class MultipleItemBean implements MultiItemEntity {
     private String download;
     private int isAgree;
     private int isCollect;
+    private String richText;
 
+    public String getRichText() {
+        return richText;
+    }
+
+    public void setRichText(String richText) {
+        this.richText = richText;
+    }
 
     public int getIsAgree() {
         return isAgree;
