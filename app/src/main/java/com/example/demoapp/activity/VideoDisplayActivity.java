@@ -37,6 +37,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
+import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -177,7 +178,7 @@ public class VideoDisplayActivity extends AppCompatActivity {
 //                    commentView.loadComplete(JSONParser.getConmment(data));
                     break;
                 case 5:
-                    commentView.addReply(reply, cp);
+//                    commentView.addReply(reply, cp);
                     break;
                 case 6:
 //                    load(URLs.comment_list + "?uuid="+uuid, 2);
@@ -318,9 +319,8 @@ public class VideoDisplayActivity extends AppCompatActivity {
                             Log.d("height", String.valueOf(videoHeight));
                             // 在此处使用视频的宽度和高度进行操作
                             // 设置 PlayerView 的宽度和高度
-                            LinearLayout.LayoutParams layoutParams = (LinearLayout.LayoutParams) playerView.getLayoutParams();
-//                            layoutParams.width = videoWidth;
-                            layoutParams.height = videoHeight;
+                            RelativeLayout.LayoutParams layoutParams = (RelativeLayout.LayoutParams) playerView.getLayoutParams();
+//                            layoutParams.height = videoHeight;
                             playerView.setLayoutParams(layoutParams);
                         }
                     }

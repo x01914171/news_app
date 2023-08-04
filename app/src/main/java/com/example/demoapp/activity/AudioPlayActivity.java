@@ -200,7 +200,7 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
 //                    commentView.loadComplete(JSONParser.getConmment(data));
                     break;
                 case 5:
-                    commentView.addReply(reply, cp);
+//                    commentView.addReply(reply, cp);
                     break;
                 case 6:
 //                    load(URLs.comment_list + "?uuid="+uuid, 2);
@@ -233,7 +233,7 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
                             int code = jsonObject.getInt("code");
                             if (code == 200){
                                 Toast.makeText(context, "评论成功", Toast.LENGTH_SHORT).show();
-//                                load( 1);
+                                load( 1);
                             }else{
                                 Toast.makeText(context, "评论失败", Toast.LENGTH_SHORT).show();
                             }

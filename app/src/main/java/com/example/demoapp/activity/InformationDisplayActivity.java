@@ -142,7 +142,7 @@ public class InformationDisplayActivity extends AppCompatActivity {
 //                    commentView.loadComplete(JSONParser.getConmment(data));
                     break;
                 case 5:
-                    commentView.addReply(reply, cp);
+//                    commentView.addReply(reply, cp);
                     break;
                 case 6:
 //                    load(URLs.comment_list + "?uuid="+uuid, 2);

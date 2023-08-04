@@ -317,6 +317,7 @@ public class ChildFragment extends Fragment {
             Intent intent = new Intent();
             intent.setAction("android.intent.action.VIEW");
             intent.setData(uri);
+            addbrowse(oneMultipleItemBean.getId());
             startActivity(intent);
         } else{
         String html = oneMultipleItemBean.getLink();
