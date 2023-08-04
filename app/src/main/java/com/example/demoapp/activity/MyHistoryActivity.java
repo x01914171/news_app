@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.MenuItem;
@@ -17,6 +18,7 @@ import android.view.View;
 import android.widget.Toast;
 
 import com.android.volley.AuthFailureError;
+import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
@@ -26,6 +28,7 @@ import com.example.demoapp.R;
 import com.example.demoapp.bean.User;
 import com.example.demoapp.brvah.adapter.CollectAdapter;
 import com.example.demoapp.brvah.bean.CollectItemBean;
+import com.example.demoapp.brvah.bean.MultipleItemBean;
 import com.example.demoapp.config.URLs;
 import com.example.demoapp.vollley.MySingleton;
 import com.google.gson.Gson;
@@ -56,6 +59,7 @@ public class MyHistoryActivity extends AppCompatActivity {
     private List<CollectItemBean> dataList;
     //适配器
     private CollectAdapter collectAdapter;
+    public static String tabtype_adress[] = {URLs.information_getInformationById,URLs.article_getArticleById,URLs.video_getVideoById,URLs.music_getMusicById};
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -128,29 +132,41 @@ public class MyHistoryActivity extends AppCompatActivity {
             @Override
             public void onItemClick(@NonNull BaseQuickAdapter<?, ?> adapter, @NonNull View view, int position) {
                 CollectItemBean oneMultipleItemBean = dataList.get(position);
-                String html = oneMultipleItemBean.getLink();
-                String ID = oneMultipleItemBean.getId();
+                String ID = oneMultipleItemBean.getTargetId();
                 int index = oneMultipleItemBean.getTargetType();
-                Log.i("RVA", html);
-                Intent i = new Intent();
-                switch (index){
-                    case 0:
-                        i = new Intent(mContext, DocumentsDisplayActivity.class);
-                        break;
-                    case 1:
-                        i = new Intent(mContext, InformationDisplayActivity.class);
-//                        i.putExtra("downloadEnable",oneMultipleItemBean.isEnabled());
-                        break;
-                    case 2:
-                        i = new Intent(mContext, VideoDisplayActivity.class);
-                        break;
-                    case 3:
-                        i = new Intent(mContext, AudioPlayActivity.class);
-                        break;
-                };
-                i.putExtra("LINK", html);
-                i.putExtra("NAME",ID);
-                mContext.startActivity(i);
+                Uri.Builder builder = Uri.parse(tabtype_adress[index]).buildUpon();
+                builder.appendQueryParameter("id",ID);
+                String url = builder.build().toString();
+                MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(Request.Method.GET,url, null,
+                        new Response.Listener() {
+                            @Override
+                            public void onResponse(Object response) {
+                                try {
+                                    JSONObject jsonObject = new JSONObject(response.toString());
+                                    int code = jsonObject.getInt("code");
+                                    if (code == 200) {
+                                        JSONObject dataObject = jsonObject.getJSONObject("data");
+                                        MultipleItemBean multipleItemBean = new Gson().fromJson(dataObject.toString(), MultipleItemBean.class);
+                                        changeView(multipleItemBean,index);
+                                    }
+                                } catch (Exception e) {
+                                    Log.i("dochangeCollect出现错误",e.toString());
+                                    e.printStackTrace();
+                                }
+                            }
+                        }, new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+                        Toast.makeText(mContext, "网络出错", Toast.LENGTH_SHORT).show();
+                    }
+                }){
+                    @Override
+                    public Map<String, String> getHeaders() throws AuthFailureError {
+                        Map<String, String> headers = new HashMap<>();
+                        headers.put("token", user.getToken());
+                        return headers;
+                    }
+                });
             }
         });
     }
@@ -227,5 +243,42 @@ public class MyHistoryActivity extends AppCompatActivity {
             }
         });
         return dataList;
+    }
+
+    private void changeView(MultipleItemBean oneMultipleItemBean, int index){
+        if (oneMultipleItemBean.isSource().equals("1") && oneMultipleItemBean.getLink().startsWith("h")){
+            Uri uri = Uri.parse(oneMultipleItemBean.getLink());
+            Intent intent = new Intent();
+            intent.setAction("android.intent.action.VIEW");
+            intent.setData(uri);
+            startActivity(intent);
+        } else{
+            String html = oneMultipleItemBean.getLink();
+            String name = oneMultipleItemBean.getId();
+            Intent i = new Intent();
+            switch (index){
+                case 0:
+                    i = new Intent(mContext, DocumentsDisplayActivity.class);
+                    i.putExtra("downloadEnable",oneMultipleItemBean.isDownload());
+                    html = oneMultipleItemBean.getRichText();
+                    break;
+                case 1:
+                    i = new Intent(mContext, InformationDisplayActivity.class);
+                    html = oneMultipleItemBean.getRichText();
+                    break;
+                case 2:
+                    i = new Intent(mContext, VideoDisplayActivity.class);
+                    break;
+                case 3:
+                    i = new Intent(mContext, AudioPlayActivity.class);
+                    break;
+            };
+            i.putExtra("isLiked", oneMultipleItemBean.getIsAgree());
+            i.putExtra("isCollected", oneMultipleItemBean.getIsCollect());
+            i.putExtra("LINK", html);
+            i.putExtra("NAME", name);
+            mContext.startActivity(i);
+        }
+
     }
 }
