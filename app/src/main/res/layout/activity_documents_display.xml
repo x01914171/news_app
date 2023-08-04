@@ -15,9 +15,11 @@
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:fillViewport="true"
+        >
 
-        <LinearLayout
+        <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical"
@@ -29,6 +31,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textColor="@color/haircolor_0"
+                android:layout_marginTop="8dp"
                 />
             <TextView
                 android:id="@+id/download"
@@ -37,18 +40,20 @@
                 android:textColor="@color/haircolor_0"
                 android:gravity="right"
                 android:text="文档下载"
-                android:textSize="16dp"/>
-
-
+                android:textSize="16dp"
+                android:layout_below="@+id/content"
+                />
 
             <com.jidcoo.android.widget.commentview.CommentView
                 android:id="@+id/myCommentView"
                 android:layout_width="match_parent"
-                android:layout_height="200dp" />
+                android:layout_height="200dp"
+                android:layout_alignParentBottom="true"
+                />
 
 
 
-        </LinearLayout>
+        </RelativeLayout>
     </ScrollView>
     <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
         android:orientation="horizontal"

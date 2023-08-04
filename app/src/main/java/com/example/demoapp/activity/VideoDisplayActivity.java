@@ -1,6 +1,7 @@
 package com.example.demoapp.activity;
 
 import static com.example.demoapp.bean.util.HttpServer.IP;
+import static com.example.demoapp.bean.util.KeyBoardUtils.hintKeyboard;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
@@ -24,6 +25,7 @@ import android.util.Log;
 import android.view.Gravity;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -240,10 +242,10 @@ public class VideoDisplayActivity extends AppCompatActivity {
         setContentView(R.layout.activity_videos_display);
         context = this;
         ButterKnife.bind(this);// bindview
-
+        setHintKeyboardView(getWindow().getDecorView());
         Bundle extras = getIntent().getExtras();
         if (extras != null) {
-            link = extras.getString("LINK");
+            link = URLs.host+extras.getString("LINK");
             uuid = extras.getString("NAME");
             isCollect= (extras.getInt("isCollected")!=0)?true:false;
             isLike = (extras.getInt("isLiked")!=0)?true:false;
@@ -476,10 +478,6 @@ public class VideoDisplayActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        link = "https://mooc2vod.stu.126.net/nos/hls/2020/04/06/1216402421_beb258e5a69d4db983784577fb7abca5_sd.m3" +
-                "u8?ak=7909bff134372bffca53cdc2c17adc27a4c38c6336120510aea1ae1790819de8d94949db467cb6edafe4d0eefb675786016c88189f39fe8d81967cee5eb92d7d3" +
-                "059f726dc7bb86b92adbc3d5b34b1326a0e2dca50c43dff4be25d6b9b59bff6623591d5e74d0640a136e4a4f0e4eb71" ;
-
         // 创建一个默认的Cache实例
         cache = MySingleton.getCache(context);
 
@@ -760,7 +758,28 @@ public class VideoDisplayActivity extends AppCompatActivity {
             }
         });
     }
-
+    /**
+     * 设置点击软键盘之外区域，软键盘消失
+     *
+     * @param view
+     */
+    public void setHintKeyboardView(View view) {
+        if (!(view instanceof EditText)) {
+            view.setOnTouchListener(new View.OnTouchListener() {
+                public boolean onTouch(View v, MotionEvent event) {
+                    hintKeyboard((Activity) context);
+                    editor.clearFocus();
+                    return false;
+                }
+            });
+        }
+        if (view instanceof ViewGroup) {
+            for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++) {
+                View innerView = ((ViewGroup) view).getChildAt(i);
+                setHintKeyboardView(innerView);
+            }
+        }
+    }
 
 
     // 回调类

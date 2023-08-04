@@ -1,5 +1,7 @@
 package com.example.demoapp.fragment;
 
+import static com.example.demoapp.bean.util.KeyBoardUtils.hintKeyboard;
+
 import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
@@ -20,9 +22,11 @@ import androidx.viewpager2.widget.ViewPager2;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
+import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -145,7 +149,7 @@ public class DocumentsFragment extends Fragment {
         //ViewPager2
         view_pager = (ViewPager2) view.findViewById(R.id.view_pager);
         smartRefreshLayout = view.findViewById(R.id.smartRefreshLayout);
-
+        setHintKeyboardView(view);
         //刷新监听
         MaterialHeader materialHeader = (MaterialHeader) smartRefreshLayout.getRefreshHeader();
         materialHeader.setColorSchemeColors(getResources().getColor(R.color.theme_color));
@@ -236,5 +240,27 @@ public class DocumentsFragment extends Fragment {
         }
     }
 
+    /**
+     * 设置点击软键盘之外区域，软键盘消失
+     *
+     * @param view
+     */
+    public void setHintKeyboardView(View view) {
+        if (!(view instanceof EditText)) {
+            view.setOnTouchListener(new View.OnTouchListener() {
+                public boolean onTouch(View v, MotionEvent event) {
+                    hintKeyboard(getActivity());
+                    searchview.clearFocus();
+                    return false;
+                }
+            });
+        }
+        if (view instanceof ViewGroup) {
+            for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++) {
+                View innerView = ((ViewGroup) view).getChildAt(i);
+                setHintKeyboardView(innerView);
+            }
+        }
+    }
 
 }

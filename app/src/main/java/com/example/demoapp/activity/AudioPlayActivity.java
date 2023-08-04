@@ -1,6 +1,7 @@
 package com.example.demoapp.activity;
 
 import static com.example.demoapp.bean.util.HttpServer.IP;
+import static com.example.demoapp.bean.util.KeyBoardUtils.hintKeyboard;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
@@ -25,6 +26,7 @@ import android.os.Message;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.MenuItem;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -264,11 +266,11 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
         context = this;
         ButterKnife.bind(this);// bindview
         unbinder = ButterKnife.bind(this);
-
+        setHintKeyboardView(getWindow().getDecorView());
         //
         Bundle extras = getIntent().getExtras();
         if (extras != null) {
-            link = extras.getString("LINK");
+            link = URLs.host+extras.getString("LINK");
             uuid = extras.getString("NAME");
             isCollect= (extras.getInt("isCollected")!=0)?true:false;
             isLike = (extras.getInt("isLiked")!=0)?true:false;
@@ -310,8 +312,6 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
         else {
             collect.setImageResource(R.drawable.ic_notcollect);
         }
-
-        link = "https://v.api.aa1.cn/api/api-video-gaoxiao/index.php?aa1=rf7y8w5yf79u8hwf4" ;
 
         // 回复事件
         button.setOnClickListener(new View.OnClickListener() {
@@ -882,7 +882,28 @@ public class AudioPlayActivity extends AppCompatActivity implements ExoPlayerSer
         }
     }
 
-
+    /**
+     * 设置点击软键盘之外区域，软键盘消失
+     *
+     * @param view
+     */
+    public void setHintKeyboardView(View view) {
+        if (!(view instanceof EditText)) {
+            view.setOnTouchListener(new View.OnTouchListener() {
+                public boolean onTouch(View v, MotionEvent event) {
+                    hintKeyboard((Activity) context);
+                    editor.clearFocus();
+                    return false;
+                }
+            });
+        }
+        if (view instanceof ViewGroup) {
+            for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++) {
+                View innerView = ((ViewGroup) view).getChildAt(i);
+                setHintKeyboardView(innerView);
+            }
+        }
+    }
 
     // 回调类
 

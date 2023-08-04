@@ -150,7 +150,7 @@ public class StartAnimationActivity extends AppCompatActivity {
         }
     }
     private void getTabname(){
-        String[] tabs = new String[]{"sys_tab_art","sys_tab_video","sys_tab_news","sys_tab_audio"};
+        String[] tabs = new String[]{"sys_tab_doc","sys_tab_video","sys_tab_news","sys_tab_audio"};
         Arrays.stream(tabs).forEach(tab -> {
             MySingleton.getInstance(mContext.getApplicationContext())
                     .getRequestQueue()

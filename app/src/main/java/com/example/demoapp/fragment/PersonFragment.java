@@ -124,7 +124,7 @@ public class PersonFragment extends Fragment {
         myagree.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                startActivity(new Intent(getContext(), MyAgreeActivity.class));
+//                startActivity(new Intent(getContext(), MyAgreeActivity.class));
             }
         });
         return view;

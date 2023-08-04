@@ -1,6 +1,7 @@
 package com.example.demoapp.activity;
 
 import static com.example.demoapp.bean.util.HttpServer.IP;
+import static com.example.demoapp.bean.util.KeyBoardUtils.hintKeyboard;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
@@ -22,6 +23,7 @@ import android.text.Html;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.MenuItem;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -205,7 +207,7 @@ public class InformationDisplayActivity extends AppCompatActivity {
         setContentView(R.layout.activity_information_display);
         context = this;
         ButterKnife.bind(this);// bindview
-
+        setHintKeyboardView(getWindow().getDecorView());
 
         Bundle extras = getIntent().getExtras();
         if (extras != null) {
@@ -635,7 +637,28 @@ public class InformationDisplayActivity extends AppCompatActivity {
             }
         });
     }
-
+    /**
+     * 设置点击软键盘之外区域，软键盘消失
+     *
+     * @param view
+     */
+    public void setHintKeyboardView(View view) {
+        if (!(view instanceof EditText)) {
+            view.setOnTouchListener(new View.OnTouchListener() {
+                public boolean onTouch(View v, MotionEvent event) {
+                    hintKeyboard((Activity) context);
+                    editor.clearFocus();
+                    return false;
+                }
+            });
+        }
+        if (view instanceof ViewGroup) {
+            for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++) {
+                View innerView = ((ViewGroup) view).getChildAt(i);
+                setHintKeyboardView(innerView);
+            }
+        }
+    }
     // 回调类
 
     /**
