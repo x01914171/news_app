@@ -22,6 +22,8 @@ import com.example.demoapp.activity.MyCollectionActivity;
 import com.example.demoapp.activity.MyHistoryActivity;
 import com.example.demoapp.activity.PersonInfoActivity;
 import com.example.demoapp.activity.settingInfoActivity;
+import com.example.demoapp.bean.User;
+import com.google.gson.Gson;
 
 import de.hdodenhof.circleimageview.CircleImageView;
 
@@ -133,9 +135,9 @@ public class PersonFragment extends Fragment {
     private void changeLoginInfo(){
         preferences = getContext().getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE);
         if(preferences.contains("username")){
+            User user = new Gson().fromJson(preferences.getString("user",""),User.class);
             user_avatar.setImageResource(R.drawable.avatar);
-            user_name.setText(preferences.getString("username", ""));
-            Log.d("用户username",preferences.getString("username", ""));
+            user_name.setText(user.getNickName());
             info.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {

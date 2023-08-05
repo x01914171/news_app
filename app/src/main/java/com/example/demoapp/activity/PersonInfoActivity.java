@@ -20,7 +20,9 @@ import butterknife.ButterKnife;
 public class PersonInfoActivity extends AppCompatActivity {
     @BindView(R.id.nickname)
     TextView nickname;
-    @BindView(R.id.email)
+    @BindView(R.id.username)
+    TextView username;
+        @BindView(R.id.email)
     TextView email;
     @BindView(R.id.phonenumber)
     TextView phonenumber;
@@ -53,6 +55,7 @@ public class PersonInfoActivity extends AppCompatActivity {
         email.setText(user.getEmail());
         sex.setText(user.getSex());
         birthday.setText(user.getCreateTime());
+        username.setText(user.getUserName());
     }
 
     @Override
