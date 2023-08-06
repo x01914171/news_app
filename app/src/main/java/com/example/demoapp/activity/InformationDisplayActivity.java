@@ -117,7 +117,7 @@ public class InformationDisplayActivity extends AppCompatActivity {
                         commentView.loadFailed(true);
                         return;
                     }
-                    defaultCommentModel = JSONParser.getConmment1(data, context, user.getToken());
+                    defaultCommentModel = JSONParser.getConmment(data, context, user.getToken());
                     commentView.loadComplete(defaultCommentModel);
                     break;
                 case 2:
@@ -563,6 +563,7 @@ public class InformationDisplayActivity extends AppCompatActivity {
         map.put("targetId",uuid);
         map.put("page",0);
         map.put("pageSize", 50);
+        map.put( "createBy",user.getUserId());
         MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.collect_list, new JSONObject(map),
                 new Response.Listener() {
                     @Override
@@ -603,6 +604,7 @@ public class InformationDisplayActivity extends AppCompatActivity {
         map.put( "targetId",uuid);
         map.put( "page",0);
         map.put( "pageSize", 50);
+        map.put( "createBy",user.getUserId());
         MySingleton.getInstance(context.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.like_list, new JSONObject(map),
                 new Response.Listener() {
                     @Override

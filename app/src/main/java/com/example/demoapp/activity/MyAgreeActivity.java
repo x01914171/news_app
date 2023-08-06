@@ -200,6 +200,7 @@ public class MyAgreeActivity extends AppCompatActivity {
         HashMap map = new HashMap();
         map.put("page",String.valueOf(page));
         map.put("pageSize","20");
+        map.put( "createBy",user.getUserId());
         MySingleton.getInstance(mContext.getApplicationContext()).getRequestQueue().add(new JsonObjectRequest(URLs.like_list, new JSONObject(map),
                 new Response.Listener() {
                     @Override
