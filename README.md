@@ -204,20 +204,6 @@ public static final String ArticleList = "http://8.130.117.66:8888/articles";
 
 **⚠️ 重要声明**: 本项目仅供学习交流使用，不得用于商业用途
 
-## 👨‍💻 作者
-
-**HHX** - *初始开发* - [@freedomofme](https://github.com/freedomofme)
-
-## 🙏 致谢
-
-- 感谢网易新闻提供的API接口
-- 感谢开源社区的技术支持
-- 感谢所有贡献者的辛勤付出
-
-## 📞 联系我们
-
-- 项目地址: [https://github.com/freedomofme/Netease](https://github.com/freedomofme/Netease)
-- 问题反馈: [Issues](https://github.com/freedomofme/Netease/issues)
 
 ---
 
